@@ -1,0 +1,45 @@
+---
+title: "Schedule-X RevealJS Demo"
+subtitle: "Presentation mode support"
+format:
+  revealjs:
+    smaller: true
+    scrollable: true
+schedulex:
+  reveal-week:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    events:
+      - id: 1
+        title: "Opening"
+        start: "2024-01-15 09:00"
+        end: "2024-01-15 10:00"
+      - id: 2
+        title: "Roadmap"
+        start: "2024-01-15 10:30"
+        end: "2024-01-15 11:15"
+  reveal-dark:
+    views: ["week"]
+    is-dark: true
+    events:
+      - id: 1
+        title: "Night Session"
+        start: "2024-01-15 19:00"
+        end: "2024-01-15 20:30"
+---
+
+## Slide 1: YAML week view
+
+{{< schedulex reveal-week >}}
+
+## Slide 2: Dark mode
+
+{{< schedulex reveal-dark >}}
+
+## Slide 3: Inline config
+
+{{< schedulex views="month-grid" selected-date="2024-01-15" height="500px" >}}
+
+## Slide 4: File-based events
+
+{{< schedulex file="data/events.tsv" file-sep="\t" views="month-grid" selected-date="2024-01-15" height="500px" >}}

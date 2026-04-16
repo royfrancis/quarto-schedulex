@@ -1,0 +1,30 @@
+Create a quarto extension in this directory (quarto-schedulex) for this js library: (https://github.com/schedule-x/schedule-x). Identify the required js and css files and copy them into the assets directory. Here is documentation for schedulex calendar: https://schedule-x.dev/docs/calendar. Make sure the files are loaded in the right order.
+
+The idea to create the schedulex calendar widget through a quarto shortcode. The parameters can be specified through yaml or directly inline along with the shortcode.
+
+```
+schedulex:
+  calendar-1:
+    <other parameters>
+```
+
+{{< schedulex calendar-1 >}}
+
+{{< schedulex >}}
+
+It should also be possible to provide calendar data as text file:
+
+```
+schedulex:
+  calendar-1:
+    file: "events.tsv"
+    file-sep: "\t"
+```
+
+```
+{{< schedulex file="events.tsv" file-sep="\t" >}}
+```
+
+All supported options by schedule-x js library must be supported by the shortcode. Document all the options in README.md. 
+
+Ask if you have further questions.

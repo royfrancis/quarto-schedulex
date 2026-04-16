@@ -1,0 +1,973 @@
+---
+title: "Schedule-X Test Matrix"
+subtitle: "Regression coverage page"
+format: html
+schedulex:
+  all-params:
+    views: ["week", "day", "month-grid", "month-agenda"]
+    default-view: "day"
+    locale: "en-GB"
+    timezone: "Europe/London"
+    selected-date: "2024-01-18"
+    min-date: "2024-01-01"
+    max-date: "2024-01-31"
+    first-day-of-week: 7
+    is-dark: false
+    show-week-numbers: true
+    is-responsive: false
+    skip-validation: true
+    day-boundaries-start: "06:00"
+    day-boundaries-end: "20:00"
+    week-grid-height: 1900
+    week-n-days: 4
+    week-event-width: 90
+    week-event-overlap: false
+    week-grid-step: 30
+    week-time-axis-format:
+      hour: "2-digit"
+      minute: "2-digit"
+    month-n-events-per-day: 2
+    calendars:
+      personal:
+        color-name: "personal"
+        light-main: "#f9d71c"
+        light-container: "#fff5aa"
+        light-on-container: "#594800"
+        dark-main: "#fff5c0"
+        dark-container: "#a29742"
+        dark-on-container: "#fff5de"
+      work:
+        color-name: "work"
+        light-main: "#f91c45"
+        light-container: "#ffd2dc"
+        light-on-container: "#59000d"
+        dark-main: "#ffc0cc"
+        dark-container: "#a24258"
+        dark-on-container: "#ffdee6"
+    events:
+      - id: "evt-1"
+        title: "Planning"
+        description: "Q1 planning and staffing"
+        location: "HQ Room 2"
+        people: ["Alice", "Bob"]
+        start: "2024-01-18 09:00"
+        end: "2024-01-18 11:00"
+        calendar-id: "work"
+      - id: "evt-2"
+        title: "Gym"
+        description: "Cardio"
+        location: "Downtown Gym"
+        people: ["Chris"]
+        start: "2024-01-18 18:00"
+        end: "2024-01-18 19:00"
+        calendar-id: "personal"
+  demo-week:
+    views: ["week"]
+    locale: "en-US"
+    timezone: "UTC"
+    selected-date: "2024-01-15"
+    events:
+      - id: 1
+        title: "Team Standup"
+        start: "2024-01-15 09:00"
+        end: "2024-01-15 09:30"
+  demo-month:
+    views: ["month-grid"]
+    selected-date: "2024-01-20"
+    month-n-events-per-day: 2
+    events:
+      - id: 1
+        title: "Conference"
+        start: "2024-01-20"
+        end: "2024-01-22"
+      - id: 2
+        title: "Release"
+        start: "2024-01-28"
+        end: "2024-01-28"
+  demo-multi-calendar:
+    views: ["week", "day"]
+    selected-date: "2024-01-16"
+    calendars:
+      personal:
+        color-name: "personal"
+        light-main: "#f9d71c"
+        light-container: "#fff5aa"
+        light-on-container: "#594800"
+      work:
+        color-name: "work"
+        light-main: "#f91c45"
+        light-container: "#ffd2dc"
+        light-on-container: "#59000d"
+    events:
+      - id: 1
+        title: "Dentist"
+        start: "2024-01-16 10:00"
+        end: "2024-01-16 11:00"
+        calendar-id: "personal"
+      - id: 2
+        title: "Client Presentation"
+        start: "2024-01-16 14:00"
+        end: "2024-01-16 15:30"
+        calendar-id: "work"
+  week-custom:
+    views: ["week"]
+    selected-date: "2024-01-17"
+    week-grid-height: 1800
+    week-n-days: 5
+    week-grid-step: 30
+    week-time-axis-format:
+      hour: "2-digit"
+      minute: "2-digit"
+    events:
+      - id: 1
+        title: "Focus Block"
+        start: "2024-01-17 08:30"
+        end: "2024-01-17 11:30"
+  dark-mode:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    is-dark: true
+    day-boundaries-start: "17:00"
+    day-boundaries-end: "21:00"
+    events:
+      - id: 1
+        title: "Evening Workshop"
+        start: "2024-01-15 18:00"
+        end: "2024-01-15 20:00"
+  no-toolbar:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    toolbar: false
+    week-grid-height: 805
+    height: "900px"
+    events:
+      - id: 1
+        title: "Team Standup"
+        start: "2024-01-15 09:00"
+        end: "2024-01-15 09:30"
+      - id: 2
+        title: "Design Review"
+        start: "2024-01-17 13:00"
+        end: "2024-01-17 14:30"
+  no-tooltip:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    tooltip: false
+    events:
+      - id: 1
+        title: "Support Handoff"
+        start: "2024-01-15 10:00"
+        end: "2024-01-15 11:00"
+      - id: 2
+        title: "Architecture Review"
+        start: "2024-01-16 14:00"
+        end: "2024-01-16 15:30"
+  no-dim-past:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    dim-past-events: false
+    events:
+      - id: 1
+        title: "Past Planning"
+        start: "2024-01-15 09:00"
+        end: "2024-01-15 10:30"
+      - id: 2
+        title: "Past Workshop"
+        start: "2024-01-16 14:00"
+        end: "2024-01-16 16:00"
+      - id: 3
+        title: "Past Sync"
+        start: "2024-01-17 11:00"
+        end: "2024-01-17 12:00"
+  no-event-overlap:
+    views: ["week", "day"]
+    selected-date: "2024-01-15"
+    week-event-overlap: false
+    events:
+      - id: 1
+        title: "Meeting A"
+        start: "2024-01-15 09:00"
+        end: "2024-01-15 11:00"
+      - id: 2
+        title: "Meeting B"
+        start: "2024-01-15 10:00"
+        end: "2024-01-15 12:00"
+      - id: 3
+        title: "Meeting C"
+        start: "2024-01-15 10:30"
+        end: "2024-01-15 11:30"
+  week-numbers:
+    views: ["month-grid"]
+    selected-date: "2024-01-15"
+    show-week-numbers: true
+    events:
+      - id: 1
+        title: "Conference"
+        start: "2024-01-20"
+        end: "2024-01-22"
+      - id: 2
+        title: "Release"
+        start: "2024-01-28"
+        end: "2024-01-28"
+  month-agenda-view:
+    views: ["month-agenda"]
+    selected-date: "2024-01-15"
+    events:
+      - id: 1
+        title: "Team Standup"
+        start: "2024-01-15 09:00"
+        end: "2024-01-15 09:30"
+      - id: 2
+        title: "Design Review"
+        start: "2024-01-15 14:00"
+        end: "2024-01-15 15:30"
+      - id: 3
+        title: "Conference"
+        start: "2024-01-20"
+        end: "2024-01-22"
+      - id: 4
+        title: "Release"
+        start: "2024-01-28"
+        end: "2024-01-28"
+  nav-limits:
+    views: ["month-grid"]
+    selected-date: "2024-01-15"
+    min-date: "2024-01-08"
+    max-date: "2024-01-28"
+    events:
+      - id: 1
+        title: "Conference"
+        start: "2024-01-20"
+        end: "2024-01-22"
+      - id: 2
+        title: "Release"
+        start: "2024-01-28"
+        end: "2024-01-28"
+  csv-with-calendars:
+    views: ["week", "day"]
+    selected-date: "2024-01-15"
+    file: "data/events.csv"
+    file-sep: ","
+    calendars:
+      personal:
+        color-name: "personal"
+        light-main: "#f9d71c"
+        light-container: "#fff5aa"
+        light-on-container: "#594800"
+      work:
+        color-name: "work"
+        light-main: "#f91c45"
+        light-container: "#ffd2dc"
+        light-on-container: "#59000d"
+  csv-plus-yaml:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    file: "data/events.csv"
+    file-sep: ","
+    events:
+      - id: 100
+        title: "Emergency Meeting"
+        start: "2024-01-15 16:00"
+        end: "2024-01-15 17:00"
+        location: "Zoom"
+        calendar-id: "work"
+  yaml-invalid-missing-end:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    events:
+      - id: "bad-yaml-1"
+        title: "Missing End Time"
+        start: "2024-01-15 09:00"
+---
+
+## YAML
+### All parameters
+
+<details>
+<summary>Show code</summary>
+
+```yaml
+---
+schedulex:
+  all-params:
+    views: ["week", "day", "month-grid", "month-agenda"]
+    default-view: "day"
+    locale: "en-GB"
+    timezone: "Europe/London"
+    selected-date: "2024-01-18"
+    min-date: "2024-01-01"
+    max-date: "2024-01-31"
+    first-day-of-week: 7
+    is-dark: false
+    show-week-numbers: true
+    is-responsive: false
+    skip-validation: true
+    day-boundaries-start: "06:00"
+    day-boundaries-end: "20:00"
+    week-grid-height: 1900
+    week-n-days: 4
+    week-event-width: 90
+    week-event-overlap: false
+    week-grid-step: 30
+    week-time-axis-format:
+      hour: "2-digit"
+      minute: "2-digit"
+    month-n-events-per-day: 2
+    calendars:
+      personal:
+        color-name: "personal"
+        light-main: "#f9d71c"
+        light-container: "#fff5aa"
+        light-on-container: "#594800"
+        dark-main: "#fff5c0"
+        dark-container: "#a29742"
+        dark-on-container: "#fff5de"
+      work:
+        color-name: "work"
+        light-main: "#f91c45"
+        light-container: "#ffd2dc"
+        light-on-container: "#59000d"
+        dark-main: "#ffc0cc"
+        dark-container: "#a24258"
+        dark-on-container: "#ffdee6"
+    events:
+      - id: "evt-1"
+        title: "Planning"
+        description: "Q1 planning and staffing"
+        location: "HQ Room 2"
+        people: ["Alice", "Bob"]
+        start: "2024-01-18 09:00"
+        end: "2024-01-18 11:00"
+        calendar-id: "work"
+      - id: "evt-2"
+        title: "Gym"
+        description: "Cardio"
+        location: "Downtown Gym"
+        people: ["Chris"]
+        start: "2024-01-18 18:00"
+        end: "2024-01-18 19:00"
+        calendar-id: "personal"
+---
+
+{{{< schedulex all-params >}}}
+```
+
+</details>
+
+{{< schedulex all-params >}}
+
+### Week
+
+<details>
+<summary>Show code</summary>
+
+```yaml
+---
+schedulex:
+  demo-week:
+    views: ["week"]
+    locale: "en-US"
+    timezone: "UTC"
+    selected-date: "2024-01-15"
+    events:
+      - id: 1
+        title: "Team Standup"
+        start: "2024-01-15 09:00"
+        end: "2024-01-15 09:30"
+---
+
+{{{< schedulex demo-week >}}}
+```
+
+</details>
+
+{{< schedulex demo-week >}}
+
+### Month
+
+<details>
+<summary>Show code</summary>
+
+```yaml
+---
+schedulex:
+  demo-month:
+    views: ["month-grid"]
+    selected-date: "2024-01-20"
+    month-n-events-per-day: 2
+    events:
+      - id: 1
+        title: "Conference"
+        start: "2024-01-20"
+        end: "2024-01-22"
+      - id: 2
+        title: "Release"
+        start: "2024-01-28"
+        end: "2024-01-28"
+---
+
+{{{< schedulex demo-month >}}}
+```
+
+</details>
+
+{{< schedulex demo-month >}}
+
+### Multi-calendar
+
+<details>
+<summary>Show code</summary>
+
+```yaml
+---
+schedulex:
+  demo-multi-calendar:
+    views: ["week", "day"]
+    selected-date: "2024-01-16"
+    calendars:
+      personal:
+        color-name: "personal"
+        light-main: "#f9d71c"
+        light-container: "#fff5aa"
+        light-on-container: "#594800"
+      work:
+        color-name: "work"
+        light-main: "#f91c45"
+        light-container: "#ffd2dc"
+        light-on-container: "#59000d"
+    events:
+      - id: 1
+        title: "Dentist"
+        start: "2024-01-16 10:00"
+        end: "2024-01-16 11:00"
+        calendar-id: "personal"
+      - id: 2
+        title: "Client Presentation"
+        start: "2024-01-16 14:00"
+        end: "2024-01-16 15:30"
+        calendar-id: "work"
+---
+
+{{{< schedulex demo-multi-calendar >}}}
+```
+
+</details>
+
+{{< schedulex demo-multi-calendar >}}
+
+### Week custom options
+
+<details>
+<summary>Show code</summary>
+
+```yaml
+---
+schedulex:
+  week-custom:
+    views: ["week"]
+    selected-date: "2024-01-17"
+    week-grid-height: 1800
+    week-n-days: 5
+    week-grid-step: 30
+    week-time-axis-format:
+      hour: "2-digit"
+      minute: "2-digit"
+    events:
+      - id: 1
+        title: "Focus Block"
+        start: "2024-01-17 08:30"
+        end: "2024-01-17 11:30"
+---
+
+{{{< schedulex week-custom >}}}
+```
+
+</details>
+
+{{< schedulex week-custom >}}
+
+### Dark mode
+
+<details>
+<summary>Show code</summary>
+
+```yaml
+---
+schedulex:
+  dark-mode:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    is-dark: true
+    day-boundaries-start: "17:00"
+    day-boundaries-end: "21:00"
+    events:
+      - id: 1
+        title: "Evening Workshop"
+        start: "2024-01-15 18:00"
+        end: "2024-01-15 20:00"
+---
+
+{{{< schedulex dark-mode >}}}
+```
+
+</details>
+
+{{< schedulex dark-mode >}}
+
+### Toolbar disabled
+
+<details>
+<summary>Show code</summary>
+
+```yaml
+---
+schedulex:
+  no-toolbar:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    toolbar: false
+    week-grid-height: 805
+    height: "900px"
+    events:
+      - id: 1
+        title: "Team Standup"
+        start: "2024-01-15 09:00"
+        end: "2024-01-15 09:30"
+      - id: 2
+        title: "Design Review"
+        start: "2024-01-17 13:00"
+        end: "2024-01-17 14:30"
+---
+
+{{{< schedulex no-toolbar >}}}
+```
+
+</details>
+
+{{< schedulex no-toolbar >}}
+
+### Tooltip disabled
+
+<details>
+<summary>Show code</summary>
+
+```yaml
+---
+schedulex:
+  no-tooltip:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    tooltip: false
+    events:
+      - id: 1
+        title: "Support Handoff"
+        start: "2024-01-15 10:00"
+        end: "2024-01-15 11:00"
+      - id: 2
+        title: "Architecture Review"
+        start: "2024-01-16 14:00"
+        end: "2024-01-16 15:30"
+---
+
+{{{< schedulex no-tooltip >}}}
+```
+
+</details>
+
+{{< schedulex no-tooltip >}}
+
+### Dim past events disabled
+
+<details>
+<summary>Show code</summary>
+
+```yaml
+---
+schedulex:
+  no-dim-past:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    dim-past-events: false
+    events:
+      - id: 1
+        title: "Past Planning"
+        start: "2024-01-15 09:00"
+        end: "2024-01-15 10:30"
+      - id: 2
+        title: "Past Workshop"
+        start: "2024-01-16 14:00"
+        end: "2024-01-16 16:00"
+      - id: 3
+        title: "Past Sync"
+        start: "2024-01-17 11:00"
+        end: "2024-01-17 12:00"
+---
+
+{{{< schedulex no-dim-past >}}}
+```
+
+</details>
+
+{{< schedulex no-dim-past >}}
+
+### Week event overlap disabled
+
+Concurrent events are stacked side-by-side instead of overlapping when `week-event-overlap: false`.
+
+<details>
+<summary>Show code</summary>
+
+```yaml
+---
+schedulex:
+  no-event-overlap:
+    views: ["week", "day"]
+    selected-date: "2024-01-15"
+    week-event-overlap: false
+    events:
+      - id: 1
+        title: "Meeting A"
+        start: "2024-01-15 09:00"
+        end: "2024-01-15 11:00"
+      - id: 2
+        title: "Meeting B"
+        start: "2024-01-15 10:00"
+        end: "2024-01-15 12:00"
+      - id: 3
+        title: "Meeting C"
+        start: "2024-01-15 10:30"
+        end: "2024-01-15 11:30"
+---
+
+{{{< schedulex no-event-overlap >}}}
+```
+
+</details>
+
+{{< schedulex no-event-overlap >}}
+
+### Week numbers
+
+<details>
+<summary>Show code</summary>
+
+```yaml
+---
+schedulex:
+  week-numbers:
+    views: ["month-grid"]
+    selected-date: "2024-01-15"
+    show-week-numbers: true
+    events:
+      - id: 1
+        title: "Conference"
+        start: "2024-01-20"
+        end: "2024-01-22"
+      - id: 2
+        title: "Release"
+        start: "2024-01-28"
+        end: "2024-01-28"
+---
+
+{{{< schedulex week-numbers >}}}
+```
+
+</details>
+
+{{< schedulex week-numbers >}}
+
+### Month-agenda view
+
+<details>
+<summary>Show code</summary>
+
+```yaml
+---
+schedulex:
+  month-agenda-view:
+    views: ["month-agenda"]
+    selected-date: "2024-01-15"
+    events:
+      - id: 1
+        title: "Team Standup"
+        start: "2024-01-15 09:00"
+        end: "2024-01-15 09:30"
+      - id: 2
+        title: "Design Review"
+        start: "2024-01-15 14:00"
+        end: "2024-01-15 15:30"
+      - id: 3
+        title: "Conference"
+        start: "2024-01-20"
+        end: "2024-01-22"
+      - id: 4
+        title: "Release"
+        start: "2024-01-28"
+        end: "2024-01-28"
+---
+
+{{{< schedulex month-agenda-view >}}}
+```
+
+</details>
+
+{{< schedulex month-agenda-view >}}
+
+### Navigation limits
+
+`min-date` and `max-date` restrict calendar navigation. Attempting to navigate beyond these bounds has no effect.
+
+<details>
+<summary>Show code</summary>
+
+```yaml
+---
+schedulex:
+  nav-limits:
+    views: ["month-grid"]
+    selected-date: "2024-01-15"
+    min-date: "2024-01-08"
+    max-date: "2024-01-28"
+    events:
+      - id: 1
+        title: "Conference"
+        start: "2024-01-20"
+        end: "2024-01-22"
+      - id: 2
+        title: "Release"
+        start: "2024-01-28"
+        end: "2024-01-28"
+---
+
+{{{< schedulex nav-limits >}}}
+```
+
+</details>
+
+{{< schedulex nav-limits >}}
+
+### CSV file events with calendars
+
+Loads events from `data/events.csv`.
+
+<details>
+<summary>Show code</summary>
+
+```yaml
+---
+schedulex:
+  csv-with-calendars:
+    views: ["week", "day"]
+    selected-date: "2024-01-15"
+    file: "data/events.csv"
+    file-sep: ","
+    calendars:
+      personal:
+        color-name: "personal"
+        light-main: "#f9d71c"
+        light-container: "#fff5aa"
+        light-on-container: "#594800"
+      work:
+        color-name: "work"
+        light-main: "#f91c45"
+        light-container: "#ffd2dc"
+        light-on-container: "#59000d"
+---
+
+{{{< schedulex csv-with-calendars >}}}
+```
+
+</details>
+
+{{< schedulex csv-with-calendars >}}
+
+### Combined CSV file and YAML events
+
+Events from `data/events.csv` are merged with an inline YAML event (`id: 100`).
+
+<details>
+<summary>Show code</summary>
+
+```yaml
+---
+schedulex:
+  csv-plus-yaml:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    file: "data/events.csv"
+    file-sep: ","
+    events:
+      - id: 100
+        title: "Emergency Meeting"
+        start: "2024-01-15 16:00"
+        end: "2024-01-15 17:00"
+        location: "Zoom"
+        calendar-id: "work"
+---
+
+{{{< schedulex csv-plus-yaml >}}}
+```
+
+</details>
+
+{{< schedulex csv-plus-yaml >}}
+
+## Inline
+### Mixed views
+
+<details>
+<summary>Show code</summary>
+
+```lua
+{{{< schedulex views="week,month-grid" default-view="month-grid" locale="en-US" timezone="America/New_York" selected-date="2024-01-15" width="85%" height="520px" >}}}
+```
+
+</details>
+
+{{< schedulex views="week,month-grid" default-view="month-grid" locale="en-US" timezone="America/New_York" selected-date="2024-01-15" width="85%" height="520px" >}}
+
+### File events
+
+<details>
+<summary>Show code</summary>
+
+```lua
+{{{< schedulex file="data/events.tsv" file-sep="\t" views="month-grid" selected-date="2024-01-15" height="520px" >}}}
+```
+
+</details>
+
+{{< schedulex file="data/events.tsv" file-sep="\t" views="month-grid" selected-date="2024-01-15" height="520px" >}}
+
+### CSV file events
+
+<details>
+<summary>Show code</summary>
+
+```lua
+{{{< schedulex file="data/events.csv" file-sep="," views="week" selected-date="2024-01-15" height="520px" >}}}
+```
+
+</details>
+
+{{< schedulex file="data/events.csv" file-sep="," views="week" selected-date="2024-01-15" height="520px" >}}
+
+### Inline JSON + file events
+
+When both are supplied, inline JSON events are loaded first and file events are appended.
+
+<details>
+<summary>Show code</summary>
+
+```lua
+{{{< schedulex views="week" selected-date="2024-01-15" height="520px" events='[{"id":"json-1","title":"Inline Planning","start":"2024-01-15 08:30","end":"2024-01-15 09:00","location":"War Room"},{"id":"json-2","title":"Inline Debrief","start":"2024-01-15 17:30","end":"2024-01-15 18:00","location":"HQ"}]' file="data/events.csv" file-sep="," >}}}
+```
+
+</details>
+
+{{< schedulex views="week" selected-date="2024-01-15" height="520px" events='[{"id":"json-1","title":"Inline Planning","start":"2024-01-15 08:30","end":"2024-01-15 09:00","location":"War Room"},{"id":"json-2","title":"Inline Debrief","start":"2024-01-15 17:30","end":"2024-01-15 18:00","location":"HQ"}]' file="data/events.csv" file-sep="," >}}
+
+### File parse error handling
+
+This intentionally uses the wrong separator for a TSV file. The widget should not hang or crash; it should render a styled parse error message.
+
+<details>
+<summary>Show code</summary>
+
+```lua
+{{{< schedulex file="data/events.tsv" file-sep="," views="week" selected-date="2024-01-15" height="520px" >}}}
+```
+
+</details>
+
+{{< schedulex file="data/events.tsv" file-sep="," views="week" selected-date="2024-01-15" height="520px" >}}
+
+### YAML events validation error
+
+This intentionally omits the mandatory `end` field in YAML event data. The widget should render a styled validation error message.
+
+<details>
+<summary>Show code</summary>
+
+```yaml
+---
+schedulex:
+  yaml-invalid-missing-end:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    events:
+      - id: "bad-yaml-1"
+        title: "Missing End Time"
+        start: "2024-01-15 09:00"
+---
+
+{{{< schedulex yaml-invalid-missing-end >}}}
+```
+
+</details>
+
+{{< schedulex yaml-invalid-missing-end >}}
+
+### Inline JSON validation error
+
+This intentionally passes malformed JSON in `events`. The widget should render a styled parse error message.
+
+<details>
+<summary>Show code</summary>
+
+```lua
+{{{< schedulex views="week" selected-date="2024-01-15" events='[{"id":"bad-json-1","title":"Broken JSON","start":"2024-01-15 10:00","end":"2024-01-15 11:00"' >}}}
+```
+
+</details>
+
+{{< schedulex views="week" selected-date="2024-01-15" events='[{"id":"bad-json-1","title":"Broken JSON","start":"2024-01-15 10:00","end":"2024-01-15 11:00"' >}}
+
+### Inline JSON missing required fields
+
+This uses valid JSON but omits mandatory event fields. The widget should render a styled validation error message.
+
+<details>
+<summary>Show code</summary>
+
+```lua
+{{{< schedulex views="week" selected-date="2024-01-15" events='[{"id":"bad-json-2","title":"Missing End","start":"2024-01-15 12:00"}]' >}}}
+```
+
+</details>
+
+{{< schedulex views="week" selected-date="2024-01-15" events='[{"id":"bad-json-2","title":"Missing End","start":"2024-01-15 12:00"}]' >}}
+
+### CSV people field: quoted (multi-person split)
+
+All non-empty `people` values are quoted in this CSV, so the extension splits them by comma into arrays. Click an event to confirm the modal shows multiple people.
+
+<details>
+<summary>Show code</summary>
+
+```lua
+{{{< schedulex file="data/people-quoted.csv" file-sep="," views="week" selected-date="2024-01-15" height="520px" >}}}
+```
+
+</details>
+
+{{< schedulex file="data/people-quoted.csv" file-sep="," views="week" selected-date="2024-01-15" height="520px" >}}
+
+### CSV people field: mixed quoting (single-person fallback)
+
+Row 2 has an unquoted `people` value while rows 1 and 3 are quoted. Quoting is inconsistent, so the extension does not split by comma — each value is treated as a single person. Click the first event to confirm `"Alice,Bob"` appears as one name rather than two separate people.
+
+<details>
+<summary>Show code</summary>
+
+```lua
+{{{< schedulex file="data/people-mixed.csv" file-sep="," views="week" selected-date="2024-01-15" height="520px" >}}}
+```
+
+</details>
+
+{{< schedulex file="data/people-mixed.csv" file-sep="," views="week" selected-date="2024-01-15" height="520px" >}}
+
+## ID Stability Check
+
+Render this document twice and inspect DOM ids. IDs should remain stable for the same shortcode call shape.

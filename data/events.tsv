@@ -1,0 +1,11 @@
+id	title	start	end	location	description	calendar-id
+1	Q1 Planning	2024-01-10 09:00	2024-01-10 11:00	Conference Room A	Quarterly planning meeting	work
+2	Team Lunch	2024-01-10 12:00	2024-01-10 13:00	Downtown Restaurant	Team building lunch	personal
+3	Design Review	2024-01-10 14:00	2024-01-10 15:30	Design Studio	Review Q1 designs	work
+4	Dentist	2024-01-11 10:00	2024-01-11 10:45	Dental Clinic	Regular check-up	personal
+5	Development Sprint	2024-01-11 13:00	2024-01-11 17:00	Tech Lab	Sprint work session	work
+6	Gym	2024-01-12 17:00	2024-01-12 18:30	Downtown Gym	Evening workout	personal
+7	Client Meeting	2024-01-12 10:00	2024-01-12 11:30	Client Office	Monthly sync	work
+8	Conference	2024-01-15	2024-01-17	San Francisco	Tech conference	work
+9	Project Deadline	2024-01-20	2024-01-20	Office	Submit Q1 deliverables	work
+10	Birthday Party	2024-01-25	2024-01-25	Home	Birthday celebration	personal

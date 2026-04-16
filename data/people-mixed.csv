@@ -1,0 +1,4 @@
+id,start,end,title,people
+1,2024-01-15 09:00,2024-01-15 10:00,Team Standup,"Alice,Bob"
+2,2024-01-15 11:00,2024-01-15 12:00,Lunch Break,Carol
+3,2024-01-15 14:00,2024-01-15 15:00,Sprint Planning,"Bob,Dave"

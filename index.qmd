@@ -1,0 +1,27 @@
+---
+title: "schedulex"
+subtitle: "Calendar widget for Quarto"
+description: "A Quarto extension to render interactive schedulex calendars in HTML and RevealJS outputs."
+format: html
+---
+
+## Install
+
+- Requires Quarto >= 1.4.0
+- Run this command in your Quarto project root:
+
+```bash
+quarto add royfrancis/quarto-schedulex
+```
+
+The extension is installed under `_extensions/schedulex/`.
+
+## Features
+
+- Week, day, month-grid, and month-agenda views
+- YAML-based or inline shortcode configuration
+- YAML, Inline JSON or File-based event loading from delimited text files
+- Multi-calendar color categories
+- RevealJS-compatible rendering
+
+See the [Usage page](usage.html) for examples and repo README.md for full list of options.

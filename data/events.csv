@@ -1,0 +1,21 @@
+id,title,start,end,location,description,calendar-id,project,priority
+1,Team Standup,2024-01-15 09:00,2024-01-15 09:30,Meeting Room A,Daily sync,work,Alpha,High
+2,Gym Session,2024-01-15 07:00,2024-01-15 08:00,Fitness Center,Morning workout,personal,,Low
+3,Design Review,2024-01-15 14:00,2024-01-15 15:30,Design Studio,Quarterly design review,work,Beta,Medium
+4,Lunch Break,2024-01-15 12:00,2024-01-15 13:00,Cafeteria,,personal,,
+5,Client Call,2024-01-16 10:00,2024-01-16 11:00,Zoom,Monthly client sync,work,Alpha,High
+6,Code Review,2024-01-16 14:00,2024-01-16 15:00,Office,Review pull requests,work,Beta,Medium
+7,Dentist,2024-01-16 09:00,2024-01-16 09:45,Dental Clinic,Regular check-up,personal,,
+8,Sprint Planning,2024-01-17 09:00,2024-01-17 11:00,Meeting Room B,Plan sprint 12,work,Alpha,High
+9,Yoga,2024-01-17 07:00,2024-01-17 08:00,Fitness Center,Morning yoga class,personal,,Low
+10,Architecture Review,2024-01-17 13:00,2024-01-17 14:30,Tech Hub,System design session,work,Gamma,Medium
+11,Team Lunch,2024-01-17 12:00,2024-01-17 13:00,Italian Place,Team bonding,personal,,
+12,Product Demo,2024-01-18 10:00,2024-01-18 12:00,Board Room,Q1 product demo,work,Beta,High
+13,1:1 with Manager,2024-01-18 14:00,2024-01-18 14:30,Zoom,Weekly check-in,work,Alpha,
+14,Evening Run,2024-01-18 18:00,2024-01-18 19:00,Park,5km run,personal,,Low
+15,All-hands,2024-01-19 09:00,2024-01-19 10:30,Main Hall,Company all-hands,work,Gamma,High
+16,Focus Block,2024-01-19 11:00,2024-01-19 13:00,Home Office,Deep work session,work,Beta,Medium
+17,Doctor Appointment,2024-01-19 15:00,2024-01-19 15:45,Medical Clinic,Annual physical,personal,,
+18,Weekend Hike,2024-01-20 08:00,2024-01-20 12:00,National Park,Trail hike,personal,,Low
+19,Grocery Shopping,2024-01-20 15:00,2024-01-20 16:00,Supermarket,,personal,,
+20,Release Deploy,2024-01-21 10:00,2024-01-21 11:00,Remote,Deploy v2.1 to production,work,Alpha,High

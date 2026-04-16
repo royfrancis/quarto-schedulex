@@ -1,0 +1,24 @@
+title: schedulex
+author: "Roy Francis"
+version: 1.0.0
+quarto-required: ">=1.4.0"
+contributes:
+  shortcodes:
+    - schedulex.lua
+  resources:
+    # Preact and its dependencies (in order)
+    - assets/preact.min.js
+    - assets/hooks.umd.js
+    - assets/signals-core.min.js
+    - assets/signals.min.js
+    - assets/jsxRuntime.umd.js
+    - assets/compat.umd.js
+    # Schedule-X calendar library and plugins
+    - assets/sx-calendar.umd.js
+    - assets/sx-current-time.umd.js
+    - assets/sx-event-modal.umd.js
+    - schedulex-runtime.js
+    # Styles
+    - assets/sx-theme-default.css
+    - schedulex.css
+    - schedulex-revealjs.css

@@ -1,0 +1,40 @@
+id,start,end,title,people,calendar-id
+1,2026-11-16 09:00,2026-11-16 09:30,Welcome,Martin Dahlö,extra
+2,2026-11-16 09:30,2026-11-16 10:00,Intro to Linux,Martin Dahlö,session
+3,2026-11-16 10:00,2026-11-16 10:30,Break,,free
+4,2026-11-16 10:30,2026-11-16 12:00,Intro to Linux,Martin Dahlö,session
+5,2026-11-16 12:00,2026-11-16 13:00,Lunch,,free
+6,2026-11-16 13:00,2026-11-16 15:00,Intro to HPC cluster,Martin Dahlö,session
+7,2026-11-16 15:00,2026-11-16 15:30,Break,,free
+8,2026-11-16 15:30,2026-11-16 17:00,Intro to HPC cluster,Martin Dahlö,session
+9,2026-11-17 09:00,2026-11-17 10:00,File types in Bioinformatics,Martin Dahlö,session
+10,2026-11-17 10:00,2026-11-17 10:30,Break,,free
+11,2026-11-17 10:30,2026-11-17 11:00,File types in Bioinformatics,Martin Dahlö,session
+12,2026-11-17 11:00,2026-11-17 12:00,Better terminal experience,Martin Dahlö,session
+13,2026-11-17 12:00,2026-11-17 13:00,Lunch,,free
+14,2026-11-17 13:00,2026-11-17 14:00,Quality control,Marcel Martin,session
+15,2026-11-17 14:00,2026-11-17 15:00,Advanced Bash,Martin Dahlö,session
+16,2026-11-17 15:00,2026-11-17 15:30,Break,,free
+17,2026-11-17 15:30,2026-11-17 17:00,Advanced Bash,Martin Dahlö,session
+18,2026-11-18 09:00,2026-11-18 10:00,NGS technologies,NGI,session
+19,2026-11-18 10:00,2026-11-18 10:30,Break,,free
+20,2026-11-18 10:30,2026-11-18 12:00,NGS long reads & pipelines,NGI,session
+21,2026-11-18 12:00,2026-11-18 13:00,Lunch,,free
+22,2026-11-18 13:00,2026-11-18 15:00,Variant-calling workflow,Diana Ekman,session
+23,2026-11-18 15:00,2026-11-18 15:30,Break,,free
+24,2026-11-18 15:30,2026-11-18 17:00,Variant-calling workflow,Diana Ekman,session
+25,2026-11-18 18:00,2026-11-18 21:00,Course Dinner,Martin Dahlö,extra
+26,2026-11-19 09:00,2026-11-19 10:00,Variant-calling workflow,Diana Ekman,session
+27,2026-11-19 10:00,2026-11-19 10:30,Break,,free
+28,2026-11-19 10:30,2026-11-19 12:00,Variant-calling workflow,Diana Ekman,session
+29,2026-11-19 12:00,2026-11-19 13:00,Lunch,,free
+30,2026-11-19 13:00,2026-11-19 15:00,RNA-Seq workflow,Roy Francis,session
+31,2026-11-19 15:00,2026-11-19 15:30,Break,,free
+32,2026-11-19 15:30,2026-11-19 17:00,RNA-Seq workflow,Roy Francis,session
+33,2026-11-20 09:00,2026-11-20 10:00,RNA-Seq workflow,Roy Francis,session
+34,2026-11-20 10:00,2026-11-20 10:30,Break,,free
+35,2026-11-20 10:30,2026-11-20 12:00,RNA-Seq workflow,Roy Francis,session
+36,2026-11-20 12:00,2026-11-20 13:00,Lunch,,free
+37,2026-11-20 13:00,2026-11-20 14:00,Data management practices,DM,session
+38,2026-11-20 14:00,2026-11-20 14:15,NBIS Presentation,Dag Ahrén,session
+39,2026-11-20 14:15,2026-11-20 14:30,Feedback,Roy Francis,extra

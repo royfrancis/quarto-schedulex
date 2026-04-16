@@ -1,0 +1,276 @@
+---
+title: "Usage"
+subtitle: "Schedule-X shortcode reference"
+description: "How to configure and use the schedulex Quarto shortcode."
+format: html
+schedulex:
+  week:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    events:
+      - id: 1
+        title: "Team Standup"
+        start: "2024-01-15 09:00"
+        end: "2024-01-15 09:30"
+      - id: 2
+        title: "Project Review"
+        start: "2024-01-15 10:00"
+        end: "2024-01-15 11:00"
+  month:
+    views: ["month-grid"]
+    selected-date: "2024-01-20"
+    month-n-events-per-day: 3
+    events:
+      - id: 1
+        title: "Conference"
+        start: "2024-01-20"
+        end: "2024-01-22"
+      - id: 2
+        title: "Release"
+        start: "2024-01-28"
+        end: "2024-01-28"
+  multi-calendar:
+    views: ["week", "day"]
+    selected-date: "2024-01-16"
+    day-boundaries-start: "09:00"
+    day-boundaries-end: "16:00"
+    calendars:
+      personal:
+        color-name: "personal"
+        light-main: "#f9d71c"
+        light-container: "#fff5aa"
+        light-on-container: "#594800"
+        dark-main: "#fff5c0"
+        dark-container: "#a29742"
+        dark-on-container: "#fff5de"
+      work:
+        color-name: "work"
+        light-main: "#f91c45"
+        light-container: "#ffd2dc"
+        light-on-container: "#59000d"
+        dark-main: "#ffc0cc"
+        dark-container: "#a24258"
+        dark-on-container: "#ffdee6"
+    events:
+      - id: 1
+        title: "Dentist"
+        start: "2024-01-16 10:00"
+        end: "2024-01-16 11:00"
+        calendar-id: "personal"
+      - id: 2
+        title: "Client Presentation"
+        start: "2024-01-16 14:00"
+        end: "2024-01-16 15:30"
+        calendar-id: "work"
+  dark-mode:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    is-dark: true
+    locale: "sv-SE"
+    events:
+      - id: 1
+        title: "Evening Workshop"
+        start: "2024-01-15 18:00"
+        end: "2024-01-15 20:00"
+  business-hours:
+    views: ["week", "day"]
+    selected-date: "2024-01-19"
+    day-boundaries-start: "06:00"
+    day-boundaries-end: "13:00"
+    events:
+      - id: 1
+        title: "First Shift"
+        start: "2024-01-19 06:30"
+        end: "2024-01-19 09:30"
+      - id: 2
+        title: "Second Shift"
+        start: "2024-01-19 10:00"
+        end: "2024-01-19 12:00"
+  schedule:
+    file: "data/schedule.csv"
+    file-sep: ","
+    selected-date: "2026-11-16"
+    min-date: "2026-11-16"
+    max-date: "2026-11-20"
+    locale: "en-GB"
+    day-boundaries-start: "09:00"
+    day-boundaries-end: "21:00"
+    toolbar: false
+    week-n-days: 5
+    week-grid-height: 980
+    height: "1080px"
+    calendars:
+      session:
+        color-name: "session"
+        light-main: "#C2E8F6"
+        light-container: "#EAF7FC"
+        light-on-container: "#1E3D48"
+        dark-main: "#D7F0F9"
+        dark-container: "#5C8FA5"
+        dark-on-container: "#F5FCFF"
+      free:
+        color-name: "free"
+        light-main: "#FFF5DB"
+        light-container: "#FFFAEE"
+        light-on-container: "#4A3D1C"
+        dark-main: "#FFF8E6"
+        dark-container: "#A98F4F"
+        dark-on-container: "#FFFEFA"
+      extra:
+        color-name: "extra"
+        light-main: "#BCBEEB"
+        light-container: "#E8E9F8"
+        light-on-container: "#31335A"
+        dark-main: "#D5D6F1"
+        dark-container: "#686AA8"
+        dark-on-container: "#F9F9FF"
+---
+
+## YAML
+### Week calendar
+
+A simple week view with two events configured via YAML. `selected-date` determines the initial date selection and calendar view. This is helpful for past events or non-current dates since the calendar displays the current date by default.
+
+```yaml
+---
+schedulex:
+  week:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    events:
+      - id: 1
+        title: "Team Standup"
+        start: "2024-01-15 09:00"
+        end: "2024-01-15 09:30"
+      - id: 2
+        title: "Project Review"
+        start: "2024-01-15 10:00"
+        end: "2024-01-15 11:00"
+---
+
+{{{< schedulex week >}}}
+```
+
+{{< schedulex week >}}
+
+### Month calendar
+
+```yaml
+---
+schedulex:
+  month:
+    views: ["month-grid"]
+    selected-date: "2024-01-20"
+    month-n-events-per-day: 3
+    events:
+      - id: 1
+        title: "Conference"
+        start: "2024-01-20"
+        end: "2024-01-22"
+      - id: 2
+        title: "Release"
+        start: "2024-01-28"
+        end: "2024-01-28"
+---
+
+{{{< schedulex month >}}}
+```
+
+{{< schedulex month >}}
+
+### Multi-calendar
+
+Multiple event categories with different colors can be defined using the `calendars` configuration. Each event must specify a `calendar-id` to be associated with a calendar. `day-boundaries-start` and `day-boundaries-end` can be used to set custom day start and end times. Multiple views are also shown in this example which allows users to switch between 'day' and 'week' views.
+
+```yaml
+---
+schedulex:
+  multi-calendar:
+    views: ["week", "day"]
+    selected-date: "2024-01-16"
+    day-boundaries-start: "09:00"
+    day-boundaries-end: "16:00"
+    calendars:
+      personal:
+        color-name: "personal"
+        light-main: "#f9d71c"
+        light-container: "#fff5aa"
+        light-on-container: "#594800"
+        dark-main: "#fff5c0"
+        dark-container: "#a29742"
+        dark-on-container: "#fff5de"
+      work:
+        color-name: "work"
+        light-main: "#f91c45"
+        light-container: "#ffd2dc"
+        light-on-container: "#59000d"
+        dark-main: "#ffc0cc"
+        dark-container: "#a24258"
+        dark-on-container: "#ffdee6"
+    events:
+      - id: 1
+        title: "Dentist"
+        start: "2024-01-16 10:00"
+        end: "2024-01-16 11:00"
+        calendar-id: "personal"
+      - id: 2
+        title: "Client Presentation"
+        start: "2024-01-16 14:00"
+        end: "2024-01-16 15:30"
+        calendar-id: "work"
+---
+
+{{{< schedulex multi-calendar >}}}
+```
+
+{{< schedulex multi-calendar >}}
+
+### Dark Mode
+
+This example shows the dark mode configuration using the `is-dark` parameter. Changing the `locale` parameter changes the time and date formatting as well as the language of month and day names. This example also shows a 24-hour time format.
+
+```yaml
+---
+schedulex:
+  dark-mode:
+    views: ["week"]
+    selected-date: "2024-01-15"
+    is-dark: true
+    locale: "sv-SE"
+    events:
+      - id: 1
+        title: "Evening Workshop"
+        start: "2024-01-15 18:00"
+        end: "2024-01-15 20:00"
+---
+
+{{{< schedulex dark-mode >}}}
+```
+
+{{< schedulex dark-mode >}}
+
+## Inline Parameters
+
+Shortcode parameters can also be passed inline instead of via YAML configuration. The `events` parameter accepts either YAML metadata tables or an inline JSON string.
+
+```lua
+{{{< schedulex views="week,day,month-grid" default-view="day" locale="en-US" timezone="America/New_York" selected-date="2024-01-16" first-day-of-week="1" day-boundaries-start="08:00" day-boundaries-end="18:00" week-grid-height="1800" week-event-overlap="false" show-week-numbers="true" height="600px" events='[{"id":"inline-1","title":"Planning Session","start":"2024-01-16 09:00","end":"2024-01-16 10:30","location":"HQ Room 2"},{"id":"inline-2","title":"Design Review","start":"2024-01-16 11:00","end":"2024-01-16 12:00","location":"Zoom"},{"id":"inline-3","title":"Client Call","start":"2024-01-16 15:00","end":"2024-01-16 16:00","location":"Remote"}]' >}}}
+```
+
+{{< schedulex views="week,day,month-grid" default-view="day" locale="en-US" timezone="America/New_York" selected-date="2024-01-16" first-day-of-week="1" day-boundaries-start="08:00" day-boundaries-end="18:00" week-grid-height="1800" week-event-overlap="false" show-week-numbers="true" height="600px" events='[{"id":"inline-1","title":"Planning Session","start":"2024-01-16 09:00","end":"2024-01-16 10:30","location":"HQ Room 2"},{"id":"inline-2","title":"Design Review","start":"2024-01-16 11:00","end":"2024-01-16 12:00","location":"Zoom"},{"id":"inline-3","title":"Client Call","start":"2024-01-16 15:00","end":"2024-01-16 16:00","location":"Remote"}]' >}}
+
+## File-based Events
+
+Events data can be loaded from delimited text files like CSV or TSV. The file must contain `id`, `title`, `start`, and `end` columns. Additional columns like `calendar-id` can also be included for multi-calendar configurations. Use the `file-sep` parameter to specify the delimiter (e.g. `,` for CSV or `\t` for TSV).
+
+```lua
+{{{< schedulex file="data/events.tsv" file-sep="\t" views="month-grid" selected-date="2024-01-15" >}}}
+```
+
+{{< schedulex file="data/events.tsv" file-sep="\t" views="month-grid" selected-date="2024-01-15" >}}
+
+## Full schedule
+
+This example shows a full schedule configuration with multiple calendars, custom colors, and business hours. The events are loaded from a CSV file but the configuration is the same as the previous examples.
+
+{{< schedulex schedule >}}

@@ -1,0 +1,5 @@
+- [] are ids needed for events?
+- [] where are week number displayed?
+- [] month-agenda layout is broken
+- [x] strip bom
+- [] add spacer between event items
