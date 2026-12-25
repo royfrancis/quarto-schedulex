@@ -8,7 +8,6 @@
 
   const DateFormats = {
       DATE_STRING: /^\d{4}-\d{2}-\d{2}$/,
-      TIME_STRING: /^\d{2}:\d{2}$/,
       DATE_TIME_STRING: /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/,
   };
 
@@ -52,12 +51,17 @@
           return date.toLocaleString(locale, { weekday: 'short' }).charAt(0);
       });
   };
-  const getDayNameShort = (date, locale) => date.toLocaleString(locale, { weekday: 'short' });
+  const getDayNameShort = (date, locale) => {
+      if (locale === 'he-IL') {
+          return date.toLocaleString(locale, { weekday: 'narrow' });
+      }
+      return date.toLocaleString(locale, { weekday: 'short' });
+  };
   const getDayNamesShort = (week, locale) => {
       return week.map((date) => getDayNameShort(date, locale));
   };
   const getOneLetterOrShortDayNames = (week, locale) => {
-      if (['zh-cn', 'ca-es'].includes(locale.toLowerCase())) {
+      if (['zh-cn', 'zh-tw', 'ca-es', 'he-il'].includes(locale.toLowerCase())) {
           return getDayNamesShort(week, locale);
       }
       return getOneLetterDayNames(week, locale);
@@ -112,7 +116,7 @@
               $app.datePickerState.close();
           }
           catch (e) {
-              // nothing to do
+              console.log('Error setting input value:' + e);
           }
       };
       hooks.useEffect(() => {
@@ -137,7 +141,7 @@
               }, 50);
           }
       };
-      return (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsxs("div", { className: wrapperClasses.join(' '), id: inputWrapperId, children: [jsxRuntime.jsx("label", { for: datePickerInputId, id: datePickerLabelId, className: "sx__date-input-label", children: $app.config.label || $app.translate('Date') }), jsxRuntime.jsx("input", { id: datePickerInputId, tabIndex: $app.datePickerState.isDisabled.value ? -1 : 0, name: $app.config.name || 'date', "aria-describedby": datePickerLabelId, value: $app.datePickerState.inputDisplayedValue.value, "data-testid": "date-picker-input", className: "sx__date-input", onClick: handleClick, onKeyUp: handleKeyUp, type: "text" }), jsxRuntime.jsx("button", { tabIndex: $app.datePickerState.isDisabled.value ? -1 : 0, "aria-label": $app.translate('Choose Date'), onKeyDown: handleButtonKeyDown, onClick: () => $app.datePickerState.open(), className: "sx__date-input-chevron-wrapper", children: jsxRuntime.jsx("img", { className: "sx__date-input-chevron", src: img, alt: "" }) })] }) }));
+      return (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsxs("div", { className: wrapperClasses.join(' '), id: inputWrapperId, children: [jsxRuntime.jsx("label", { for: datePickerInputId, id: datePickerLabelId, className: "sx__date-input-label", children: $app.config.label || $app.translate('Date') }), jsxRuntime.jsx("input", { id: datePickerInputId, tabIndex: $app.datePickerState.isDisabled.value ? -1 : 0, name: $app.config.name || 'date', "aria-describedby": datePickerLabelId, value: $app.datePickerState.inputDisplayedValue.value, "data-testid": "date-picker-input", className: "sx__date-input", onClick: handleClick, onKeyUp: handleKeyUp, type: "text" }), jsxRuntime.jsx("button", { type: "button", tabIndex: $app.datePickerState.isDisabled.value ? -1 : 0, "aria-label": $app.translate('Choose Date'), onKeyDown: handleButtonKeyDown, onClick: () => $app.datePickerState.open(), className: "sx__date-input-chevron-wrapper", children: jsxRuntime.jsx("img", { className: "sx__date-input-chevron", src: img, alt: "" }) })] }) }));
   }
 
   var DatePickerView;
@@ -245,7 +249,7 @@
           if (isKeyEnterOrSpace(keyboardEvent))
               onClick();
       };
-      return (jsxRuntime.jsx("button", { disabled: disabled, className: "sx__chevron-wrapper sx__ripple", onMouseUp: onClick, onKeyDown: handleKeyDown, tabIndex: 0, children: jsxRuntime.jsx("i", { className: `sx__chevron sx__chevron--${direction}`, children: buttonText }) }));
+      return (jsxRuntime.jsx("button", { type: "button", disabled: disabled, className: "sx__chevron-wrapper sx__ripple", onMouseUp: onClick, onKeyDown: handleKeyDown, tabIndex: 0, children: jsxRuntime.jsx("i", { className: `sx__chevron sx__chevron--${direction}`, children: buttonText }) }));
   }
 
   function MonthViewHeader({ setYearsView }) {
@@ -273,7 +277,7 @@
           e.stopPropagation();
           setYearsView();
       };
-      return (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsxs("header", { className: "sx__date-picker__month-view-header", children: [jsxRuntime.jsx(Chevron, { direction: 'previous', onClick: () => setPreviousMonth(), buttonText: $app.translate('Previous month') }), jsxRuntime.jsx("button", { className: "sx__date-picker__month-view-header__month-year", onClick: (event) => handleOpenYearsView(event), children: selectedDateMonthName + ' ' + datePickerYear }), jsxRuntime.jsx(Chevron, { direction: 'next', onClick: () => setNextMonth(), buttonText: $app.translate('Next month') })] }) }));
+      return (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsxs("header", { className: "sx__date-picker__month-view-header", children: [jsxRuntime.jsx(Chevron, { direction: 'previous', onClick: () => setPreviousMonth(), buttonText: $app.translate('Previous month') }), jsxRuntime.jsx("button", { type: "button", className: "sx__date-picker__month-view-header__month-year", onClick: (event) => handleOpenYearsView(event), children: selectedDateMonthName + ' ' + datePickerYear }), jsxRuntime.jsx(Chevron, { direction: 'next', onClick: () => setNextMonth(), buttonText: $app.translate('Next month') })] }) }));
   }
 
   function DayNames() {
@@ -460,7 +464,19 @@
               writable: true,
               value: void 0
           });
+          Object.defineProperty(this, "_maxConcurrentEvents", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
           Object.defineProperty(this, "_nDaysInGrid", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
+          Object.defineProperty(this, "_createdAt", {
               enumerable: true,
               configurable: true,
               writable: true,
@@ -660,6 +676,8 @@
           .withForeignProperties(JSON.parse(JSON.stringify(calendarEvent._getForeignProperties())))
           .withLocation(calendarEvent.location)
           .withDescription(calendarEvent.description)
+          .withOptions(calendarEvent._options)
+          .withCustomContent(calendarEvent._customContent)
           .build();
       calendarEventInternal._nDaysInGrid = calendarEvent._nDaysInGrid;
       return calendarEventInternal;
@@ -700,8 +718,12 @@
       if (calendarEvent._isMultiDayFullDay) {
           return `${dateFn(eventTime.start, locale)} ${delimiter} ${dateFn(eventTime.end, locale)}`;
       }
-      if (calendarEvent._isSingleDayTimed) {
+      if (calendarEvent._isSingleDayTimed && eventTime.start !== eventTime.end) {
           return `${dateFn(eventTime.start, locale)} <span aria-hidden="true">⋅</span> ${timeFn(eventTime.start, locale)} ${delimiter} ${timeFn(eventTime.end, locale)}`;
+      }
+      if (calendarEvent._isSingleDayTimed &&
+          calendarEvent.start === calendarEvent.end) {
+          return `${dateFn(eventTime.start, locale)}, ${timeFn(eventTime.start, locale)}`;
       }
       return `${dateFn(eventTime.start, locale)}, ${timeFn(eventTime.start, locale)} ${delimiter} ${dateFn(eventTime.end, locale)}, ${timeFn(eventTime.end, locale)}`;
   };
@@ -745,7 +767,7 @@
           ]);
           $app.datePickerState.datePickerDate.value = addDays($app.datePickerState.datePickerDate.value, keyMapDaysToAdd.get(event.key) || 0);
       };
-      return (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsx("div", { "data-testid": DATE_PICKER_WEEK, className: "sx__date-picker__week", children: weekDays.map((weekDay) => (jsxRuntime.jsx("button", { tabIndex: hasFocus(weekDay) ? 0 : -1, disabled: !isDateSelectable(weekDay.day), "aria-label": getLocalizedDate($app.datePickerState.datePickerDate.value, $app.config.locale.value), className: weekDay.classes.join(' '), "data-focus": hasFocus(weekDay) ? 'true' : undefined, onClick: () => selectDate(weekDay.day), onKeyDown: handleKeyDown, children: weekDay.day.getDate() }))) }) }));
+      return (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsx("div", { "data-testid": DATE_PICKER_WEEK, className: "sx__date-picker__week", children: weekDays.map((weekDay) => (jsxRuntime.jsx("button", { type: "button", tabIndex: hasFocus(weekDay) ? 0 : -1, disabled: !isDateSelectable(weekDay.day), "aria-label": getLocalizedDate($app.datePickerState.datePickerDate.value, $app.config.locale.value), className: weekDay.classes.join(' '), "data-focus": hasFocus(weekDay) ? 'true' : undefined, onClick: () => selectDate(weekDay.day), onKeyDown: handleKeyDown, children: weekDay.day.getDate() }))) }) }));
   }
 
   function MonthView({ seatYearsView }) {
@@ -785,7 +807,7 @@
           event.stopPropagation();
           setYearAndMonth(year, month.getMonth());
       };
-      return (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsxs("li", { className: isExpanded ? 'sx__is-expanded' : '', children: [jsxRuntime.jsx("button", { className: "sx__date-picker__years-accordion__expand-button sx__ripple--wide", onClick: () => expand(year), children: year }), isExpanded && (jsxRuntime.jsx("div", { className: "sx__date-picker__years-view-accordion__panel", children: yearWithDates.map((month) => (jsxRuntime.jsx("button", { className: "sx__date-picker__years-view-accordion__month", onClick: (event) => handleClickOnMonth(event, month), children: toLocalizedMonth(month, $app.config.locale.value) }))) }))] }) }));
+      return (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsxs("li", { className: isExpanded ? 'sx__is-expanded' : '', children: [jsxRuntime.jsx("button", { type: "button", className: "sx__date-picker__years-accordion__expand-button sx__ripple--wide", onClick: () => expand(year), children: year }), isExpanded && (jsxRuntime.jsx("div", { className: "sx__date-picker__years-view-accordion__panel", children: yearWithDates.map((month) => (jsxRuntime.jsx("button", { type: "button", className: "sx__date-picker__years-view-accordion__month", onClick: (event) => handleClickOnMonth(event, month), children: toLocalizedMonth(month, $app.config.locale.value) }))) }))] }) }));
   }
 
   function YearsView({ setMonthView }) {
@@ -840,14 +862,21 @@
   function AppPopup() {
       const $app = hooks.useContext(AppContext$1);
       const [datePickerView, setDatePickerView] = hooks.useState(DatePickerView.MONTH_DAYS);
-      const basePopupClasses = [POPUP_CLASS_NAME, $app.config.placement];
-      const [classList, setClassList] = hooks.useState(basePopupClasses);
-      hooks.useEffect(() => {
-          setClassList([
-              ...basePopupClasses,
+      const classList = hooks.useMemo(() => {
+          const returnValue = [
+              POPUP_CLASS_NAME,
               $app.datePickerState.isDark.value ? 'is-dark' : '',
-          ]);
-      }, [$app.datePickerState.isDark.value]);
+              $app.config.teleportTo ? 'is-teleported' : '',
+          ];
+          if ($app.config.placement && !$app.config.teleportTo) {
+              returnValue.push($app.config.placement);
+          }
+          return returnValue;
+      }, [
+          $app.datePickerState.isDark.value,
+          $app.config.placement,
+          $app.config.teleportTo,
+      ]);
       const clickOutsideListener = (event) => {
           const target = event.target;
           if (!target.closest(`.${POPUP_CLASS_NAME}`))
@@ -1007,6 +1036,7 @@
       InternalViewName["Week"] = "week";
       InternalViewName["MonthGrid"] = "month-grid";
       InternalViewName["MonthAgenda"] = "month-agenda";
+      InternalViewName["List"] = "list";
   })(InternalViewName || (InternalViewName = {}));
 
   const getLocaleStringMonthArgs = ($app) => {
@@ -1037,7 +1067,7 @@
   function RangeHeading() {
       const $app = hooks.useContext(AppContext);
       const [currentHeading, setCurrentHeading] = hooks.useState('');
-      hooks.useEffect(() => {
+      signals.useSignalEffect(() => {
           if ($app.calendarState.view.value === InternalViewName.Week) {
               setCurrentHeading(getMonthAndYearForDateRange($app, $app.calendarState.range.value.start, $app.calendarState.range.value.end));
           }
@@ -1046,7 +1076,7 @@
               $app.calendarState.view.value === InternalViewName.MonthAgenda) {
               setCurrentHeading(getMonthAndYearForSelectedDate($app));
           }
-      }, [$app.calendarState.range.value]);
+      });
       return jsxRuntime.jsx("span", { className: 'sx__range-heading', children: currentHeading });
   }
 
@@ -1055,27 +1085,27 @@
       const setToday = () => {
           $app.datePickerState.selectedDate.value = toDateString$1(new Date());
       };
-      return (jsxRuntime.jsx("button", { className: 'sx__today-button sx__ripple', onClick: setToday, children: $app.translate('Today') }));
+      return (jsxRuntime.jsx("button", { type: "button", className: 'sx__today-button sx__ripple', onClick: setToday, children: $app.translate('Today') }));
   }
 
   function ViewSelection() {
       const $app = hooks.useContext(AppContext);
       const [availableViews, setAvailableViews] = hooks.useState([]);
-      hooks.useEffect(() => {
+      signals.useSignalEffect(() => {
           if ($app.calendarState.isCalendarSmall.value) {
               setAvailableViews($app.config.views.value.filter((view) => view.hasSmallScreenCompat));
           }
           else {
               setAvailableViews($app.config.views.value.filter((view) => view.hasWideScreenCompat));
           }
-      }, [$app.calendarState.isCalendarSmall.value]);
+      });
       const [selectedViewLabel, setSelectedViewLabel] = hooks.useState('');
-      hooks.useEffect(() => {
+      signals.useSignalEffect(() => {
           const selectedView = $app.config.views.value.find((view) => view.name === $app.calendarState.view.value);
           if (!selectedView)
               return;
           setSelectedViewLabel($app.translate(selectedView.label));
-      }, [$app.calendarState.view.value]);
+      });
       const [isOpen, setIsOpen] = hooks.useState(false);
       const clickOutsideListener = (event) => {
           const target = event.target;
@@ -1183,6 +1213,1131 @@
    * */
   const getElementByCCID = (customComponentId) => document.querySelector(`[data-ccid="${customComponentId}"]`);
 
+  class PreactView {
+      constructor(config) {
+          Object.defineProperty(this, "randomId", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: randomStringId()
+          });
+          Object.defineProperty(this, "name", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
+          Object.defineProperty(this, "label", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
+          Object.defineProperty(this, "Component", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
+          Object.defineProperty(this, "setDateRange", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
+          Object.defineProperty(this, "hasSmallScreenCompat", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
+          Object.defineProperty(this, "hasWideScreenCompat", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
+          Object.defineProperty(this, "backwardForwardFn", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
+          Object.defineProperty(this, "backwardForwardUnits", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
+          this.name = config.name;
+          this.label = config.label;
+          this.Component = config.Component;
+          this.setDateRange = config.setDateRange;
+          this.hasSmallScreenCompat = config.hasSmallScreenCompat;
+          this.hasWideScreenCompat = config.hasWideScreenCompat;
+          this.backwardForwardFn = config.backwardForwardFn;
+          this.backwardForwardUnits = config.backwardForwardUnits;
+      }
+      render(onElement, $app) {
+          preact.render(preact.createElement(this.Component, { $app, id: this.randomId }), onElement);
+      }
+      destroy() {
+          const el = document.getElementById(this.randomId);
+          if (el) {
+              el.remove();
+          }
+      }
+  }
+  const createPreactView = (config) => {
+      return new PreactView(config);
+  };
+
+  const timePointToPercentage = (timePointsInDay, dayBoundaries, timePoint) => {
+      if (timePoint < dayBoundaries.start) {
+          const firstDayTimePoints = 2400 - dayBoundaries.start;
+          return ((timePoint + firstDayTimePoints) / timePointsInDay) * 100;
+      }
+      return ((timePoint - dayBoundaries.start) / timePointsInDay) * 100;
+  };
+
+  const getEventHeight = (start, end, dayBoundaries, pointsPerDay) => {
+      if (start === end) {
+          return (timePointToPercentage(pointsPerDay, dayBoundaries, timePointsFromString(timeFromDateTime(addTimePointsToDateTime(end, 50)))) -
+              timePointToPercentage(pointsPerDay, dayBoundaries, timePointsFromString(timeFromDateTime(start))));
+      }
+      return (timePointToPercentage(pointsPerDay, dayBoundaries, timePointsFromString(timeFromDateTime(end))) -
+          timePointToPercentage(pointsPerDay, dayBoundaries, timePointsFromString(timeFromDateTime(start))));
+  };
+  const getInlineStartRule = (calendarEvent, eventWidth) => {
+      if (!calendarEvent._totalConcurrentEvents ||
+          !calendarEvent._previousConcurrentEvents)
+          return 0;
+      return (((calendarEvent._previousConcurrentEvents || 0) /
+          (calendarEvent._totalConcurrentEvents || 0)) *
+          eventWidth);
+  };
+  const getWidthRule = (leftRule, eventWidth, maxConcurrentEvents, eventOverlap) => {
+      if (eventOverlap || !maxConcurrentEvents)
+          return eventWidth - leftRule;
+      return eventWidth / maxConcurrentEvents;
+  };
+  const getBorderRule = (calendarEvent) => {
+      if (!calendarEvent._previousConcurrentEvents)
+          return 0;
+      return '1px solid #fff';
+  };
+
+  const getTimeGridEventCopyElementId = (id) => {
+      return 'time-grid-event-copy-' + id;
+  };
+
+  const isUIEventTouchEvent = (event) => {
+      return 'touches' in event && typeof event.touches === 'object';
+  };
+
+  function useEventInteractions($app) {
+      const [eventCopy, setEventCopy] = hooks.useState();
+      const updateCopy = (newCopy) => {
+          if (!newCopy)
+              return setEventCopy(undefined);
+          setEventCopy(deepCloneEvent(newCopy, $app));
+      };
+      const [dragStartTimeout, setDragStartTimeout] = hooks.useState();
+      const createDragStartTimeout = (callback, uiEvent) => {
+          setDragStartTimeout(setTimeout(() => callback(uiEvent), 150));
+      };
+      const setClickedEvent = (uiEvent, calendarEvent) => {
+          // For some reason, an event without touches is being triggered on touchend
+          if (isUIEventTouchEvent(uiEvent) &&
+              uiEvent.touches.length === 0)
+              return;
+          if (!$app.config.plugins.eventModal)
+              return;
+          const eventTarget = uiEvent.target;
+          if (!(eventTarget instanceof HTMLElement))
+              return;
+          const calendarEventElement = eventTarget.classList.contains('sx__event')
+              ? eventTarget
+              : eventTarget.closest('.sx__event');
+          if (calendarEventElement instanceof HTMLElement) {
+              $app.config.plugins.eventModal.calendarEventElement.value =
+                  calendarEventElement;
+              $app.config.plugins.eventModal.setCalendarEvent(calendarEvent, calendarEventElement.getBoundingClientRect());
+          }
+      };
+      const setClickedEventIfNotDragging = (calendarEvent, uiEvent) => {
+          if (dragStartTimeout) {
+              clearTimeout(dragStartTimeout);
+              setClickedEvent(uiEvent, calendarEvent);
+          }
+          setDragStartTimeout(undefined);
+      };
+      return {
+          eventCopy,
+          updateCopy,
+          createDragStartTimeout,
+          setClickedEventIfNotDragging,
+          setClickedEvent,
+      };
+  }
+
+  const getCCID = (customComponent, isCopy) => {
+      let customComponentId = customComponent
+          ? 'custom-time-grid-event-' + randomStringId() // needs a unique string to support event recurrence
+          : undefined;
+      if (customComponentId && isCopy)
+          customComponentId += '-' + 'copy';
+      return customComponentId;
+  };
+
+  const invokeOnEventClickCallback = ($app, calendarEvent, e) => {
+      if ($app.config.callbacks.onEventClick) {
+          $app.config.callbacks.onEventClick(calendarEvent._getExternalEvent(), e);
+      }
+  };
+
+  const invokeOnEventDoubleClickCallback = ($app, calendarEvent, e) => {
+      if ($app.config.callbacks.onDoubleClickEvent) {
+          $app.config.callbacks.onDoubleClickEvent(calendarEvent._getExternalEvent(), e);
+      }
+  };
+
+  const getEventCoordinates = (uiEvent) => {
+      const actualEvent = isUIEventTouchEvent(uiEvent)
+          ? uiEvent.touches[0]
+          : uiEvent;
+      return {
+          clientX: actualEvent.clientX,
+          clientY: actualEvent.clientY,
+      };
+  };
+
+  const getYCoordinateInTimeGrid = (dateTimeString, dayBoundaries, pointsPerDay) => {
+      return timePointToPercentage(pointsPerDay, dayBoundaries, timePointsFromString(timeFromDateTime(dateTimeString)));
+  };
+
+  /**
+   * Push a task to the end of the current call stack
+   * */
+  const nextTick = (cb) => {
+      setTimeout(() => {
+          cb();
+      });
+  };
+
+  const focusModal = ($app) => {
+      const calendarWrapper = $app.elements.calendarWrapper;
+      if (!(calendarWrapper instanceof HTMLElement))
+          return;
+      const eventModal = calendarWrapper.querySelector('.sx__event-modal');
+      if (!(eventModal instanceof HTMLElement))
+          return;
+      setTimeout(() => {
+          eventModal.focus();
+      }, 100);
+  };
+
+  const wasEventAddedInLastSecond = (calendarEvent) => {
+      return (calendarEvent._createdAt &&
+          Date.now() - calendarEvent._createdAt.getTime() < 1000);
+  };
+
+  function TimeGridEvent({ calendarEvent, dayBoundariesDateTime, isCopy, setMouseDown, }) {
+      var _a, _b, _c, _d;
+      const $app = hooks.useContext(AppContext);
+      const { eventCopy, updateCopy, createDragStartTimeout, setClickedEventIfNotDragging, setClickedEvent, } = useEventInteractions($app);
+      const localizeArgs = [
+          $app.config.locale.value,
+          { hour: 'numeric', minute: 'numeric' },
+      ];
+      const getEventTime = (start, end) => {
+          const localizedStartTime = toJSDate(start).toLocaleTimeString(...localizeArgs);
+          if (start === end) {
+              return localizedStartTime;
+          }
+          const localizedEndTime = toJSDate(end).toLocaleTimeString(...localizeArgs);
+          return `${localizedStartTime} – ${localizedEndTime}`;
+      };
+      const eventCSSVariables = {
+          borderInlineStart: `4px solid var(--sx-color-${calendarEvent._color})`,
+          textColor: `var(--sx-color-on-${calendarEvent._color}-container)`,
+          backgroundColor: `var(--sx-color-${calendarEvent._color}-container)`,
+          iconStroke: `var(--sx-color-on-${calendarEvent._color}-container)`,
+      };
+      const insetInlineStart = getInlineStartRule(calendarEvent, $app.config.weekOptions.value.eventWidth);
+      const handleStartDrag = (uiEvent) => {
+          var _a;
+          if (isUIEventTouchEvent(uiEvent))
+              uiEvent.preventDefault();
+          if (isCopy)
+              return;
+          if (!uiEvent.target)
+              return;
+          if (!$app.config.plugins.dragAndDrop)
+              return;
+          if ((_a = calendarEvent._options) === null || _a === void 0 ? void 0 : _a.disableDND)
+              return;
+          if (realStartIsBeforeDayBoundaryStart)
+              return; // Don't allow dragging events that start before the day boundary; it would require a bunch of adjustments in drag & drop plugin in order to look nice
+          const newEventCopy = deepCloneEvent(calendarEvent, $app);
+          updateCopy(newEventCopy);
+          $app.config.plugins.dragAndDrop.createTimeGridDragHandler({
+              $app,
+              eventCoordinates: getEventCoordinates(uiEvent),
+              updateCopy,
+              eventCopy: newEventCopy,
+          }, dayBoundariesDateTime);
+      };
+      const customComponent = $app.config._customComponentFns.timeGridEvent;
+      const customComponentId = getCCID(customComponent, isCopy);
+      hooks.useEffect(() => {
+          if (!customComponent)
+              return;
+          customComponent(getElementByCCID(customComponentId), {
+              calendarEvent: calendarEvent._getExternalEvent(),
+          });
+      }, [calendarEvent, eventCopy]);
+      const handleOnClick = (e) => {
+          e.stopPropagation();
+          invokeOnEventClickCallback($app, calendarEvent, e);
+      };
+      const handleOnDoubleClick = (e) => {
+          e.stopPropagation();
+          invokeOnEventDoubleClickCallback($app, calendarEvent, e);
+      };
+      const handleKeyDown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+              e.stopPropagation();
+              setClickedEvent(e, calendarEvent);
+              invokeOnEventClickCallback($app, calendarEvent, e);
+              nextTick(() => {
+                  focusModal($app);
+              });
+          }
+      };
+      const startResize = (e) => {
+          setMouseDown(true);
+          e.stopPropagation();
+          if (isCopy)
+              return;
+          if ($app.config.plugins.resize) {
+              const eventCopy = deepCloneEvent(calendarEvent, $app);
+              updateCopy(eventCopy);
+              $app.config.plugins.resize.createTimeGridEventResizer(eventCopy, updateCopy, e, dayBoundariesDateTime);
+          }
+      };
+      const borderRule = getBorderRule(calendarEvent);
+      const classNames = ['sx__time-grid-event', 'sx__event'];
+      if (wasEventAddedInLastSecond(calendarEvent))
+          classNames.push('is-event-new');
+      if (isCopy)
+          classNames.push('is-event-copy');
+      if (!$app.config.weekOptions.value.eventOverlap &&
+          calendarEvent._maxConcurrentEvents &&
+          calendarEvent._maxConcurrentEvents > 1)
+          classNames.push('is-event-overlap');
+      if ((_a = calendarEvent._options) === null || _a === void 0 ? void 0 : _a.additionalClasses)
+          classNames.push(...calendarEvent._options.additionalClasses);
+      const handlePointerDown = (e) => {
+          setMouseDown(true);
+          createDragStartTimeout(handleStartDrag, e);
+      };
+      const handlePointerUp = (e) => {
+          nextTick(() => setMouseDown(false));
+          setClickedEventIfNotDragging(calendarEvent, e);
+      };
+      const hasCustomContent = (_b = calendarEvent._customContent) === null || _b === void 0 ? void 0 : _b.timeGrid;
+      const realStartIsBeforeDayBoundaryStart = dayBoundariesDateTime &&
+          calendarEvent.start < dayBoundariesDateTime.start &&
+          calendarEvent.end >= dayBoundariesDateTime.start;
+      const relativeStartWithinDayBoundary = realStartIsBeforeDayBoundaryStart
+          ? dayBoundariesDateTime === null || dayBoundariesDateTime === void 0 ? void 0 : dayBoundariesDateTime.start
+          : calendarEvent.start;
+      return (jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [jsxRuntime.jsx("div", { id: isCopy ? getTimeGridEventCopyElementId(calendarEvent.id) : undefined, "data-event-id": calendarEvent.id, onClick: handleOnClick, onDblClick: handleOnDoubleClick, onKeyDown: handleKeyDown, onMouseDown: handlePointerDown, onMouseUp: handlePointerUp, onTouchStart: handlePointerDown, onTouchEnd: handlePointerUp, className: classNames.join(' '), tabIndex: 0, role: "button", style: {
+                      top: `${getYCoordinateInTimeGrid(relativeStartWithinDayBoundary, $app.config.dayBoundaries.value, $app.config.timePointsPerDay)}%`,
+                      height: `${getEventHeight(relativeStartWithinDayBoundary, calendarEvent.end, $app.config.dayBoundaries.value, $app.config.timePointsPerDay)}%`,
+                      insetInlineStart: `${insetInlineStart}%`,
+                      width: `${getWidthRule(insetInlineStart, isCopy ? 100 : $app.config.weekOptions.value.eventWidth, calendarEvent._maxConcurrentEvents, $app.config.weekOptions.value.eventOverlap)}%`,
+                      backgroundColor: customComponent
+                          ? undefined
+                          : eventCSSVariables.backgroundColor,
+                      color: customComponent ? undefined : eventCSSVariables.textColor,
+                      borderTop: borderRule,
+                      borderInlineEnd: borderRule,
+                      borderBottom: borderRule,
+                      borderInlineStart: customComponent
+                          ? undefined
+                          : eventCSSVariables.borderInlineStart,
+                      padding: customComponent ? '0' : undefined,
+                  }, children: jsxRuntime.jsxs("div", { "data-ccid": customComponentId, className: "sx__time-grid-event-inner", children: [!customComponent && !hasCustomContent && (jsxRuntime.jsxs(preact.Fragment, { children: [calendarEvent.title && (jsxRuntime.jsx("div", { className: "sx__time-grid-event-title", children: calendarEvent.title })), jsxRuntime.jsxs("div", { className: "sx__time-grid-event-time", children: [jsxRuntime.jsx(TimeIcon, { strokeColor: eventCSSVariables.iconStroke }), getEventTime(calendarEvent.start, calendarEvent.end)] }), calendarEvent.people && calendarEvent.people.length > 0 && (jsxRuntime.jsxs("div", { className: "sx__time-grid-event-people", children: [jsxRuntime.jsx(UserIcon, { strokeColor: eventCSSVariables.iconStroke }), concatenatePeople(calendarEvent.people)] })), calendarEvent.location && (jsxRuntime.jsxs("div", { className: "sx__time-grid-event-location", children: [jsxRuntime.jsx(LocationPinIcon, { strokeColor: eventCSSVariables.iconStroke }), calendarEvent.location] }))] })), hasCustomContent && (jsxRuntime.jsx("div", { dangerouslySetInnerHTML: {
+                                  __html: ((_c = calendarEvent._customContent) === null || _c === void 0 ? void 0 : _c.timeGrid) || '',
+                              } })), $app.config.plugins.resize &&
+                              !((_d = calendarEvent._options) === null || _d === void 0 ? void 0 : _d.disableResize) && (jsxRuntime.jsx("div", { className: 'sx__time-grid-event-resize-handle', onMouseDown: startResize, onTouchStart: startResize }))] }) }), eventCopy && (jsxRuntime.jsx(TimeGridEvent, { calendarEvent: eventCopy, isCopy: true, setMouseDown: setMouseDown, dayBoundariesDateTime: dayBoundariesDateTime }))] }));
+  }
+
+  const sortEventsByStartAndEnd = (a, b) => {
+      if (a.start === b.start) {
+          if (a.end < b.end)
+              return 1;
+          if (a.end > b.end)
+              return -1;
+          return 0;
+      }
+      if (a.start < b.start)
+          return -1;
+      if (a.start > b.start)
+          return 1;
+      return 0;
+  };
+  const sortEventsForMonthGrid = (a, b) => {
+      const aStartDate = dateFromDateTime(a.start);
+      const bStartDate = dateFromDateTime(b.start);
+      const aEndDate = dateFromDateTime(a.end);
+      const bEndDate = dateFromDateTime(b.end);
+      /**
+       * For events that start and end at the same day, sort them by their start time.
+       * If they only start on the same day but end on different days, the function needs to move on;
+       * an event that starts on 5am today, but ends in 5 days, needs to be placed before an event that starts
+       * today at 1am and ends later today. That way we avoid empty gaps in the grid.
+       * */
+      if (aStartDate === bStartDate && aEndDate === bEndDate) {
+          if (a.start < b.start)
+              return -1;
+      }
+      if (aStartDate === bStartDate) {
+          if (aEndDate < bEndDate)
+              return 1;
+          if (aEndDate > bEndDate)
+              return -1;
+          return 0;
+      }
+      if (aStartDate < bStartDate)
+          return -1;
+      if (aStartDate > bStartDate)
+          return 1;
+      return 0;
+  };
+
+  const isEvent0Minutes = (e) => {
+      return ((e === null || e === void 0 ? void 0 : e.start) === (e === null || e === void 0 ? void 0 : e.end) && DateFormats.DATE_TIME_STRING.test((e === null || e === void 0 ? void 0 : e.start) || ''));
+  };
+  const areEvents0MinutesAndConcurrent = (e1, e2) => {
+      return isEvent0Minutes(e1) && isEvent0Minutes(e2) && (e1 === null || e1 === void 0 ? void 0 : e1.start) === (e2 === null || e2 === void 0 ? void 0 : e2.start);
+  };
+
+  const handleEventConcurrency = (sortedEvents, concurrentEventsCache = [], currentIndex = 0) => {
+      for (let i = currentIndex; i < sortedEvents.length; i++) {
+          const event = sortedEvents[i];
+          const nextEvent = sortedEvents[i + 1];
+          const areBothEventsZeroMinutes = areEvents0MinutesAndConcurrent(event, nextEvent);
+          if (concurrentEventsCache.length &&
+              (!nextEvent ||
+                  (concurrentEventsCache.every((e) => e.end <= nextEvent.start) &&
+                      !areBothEventsZeroMinutes))) {
+              concurrentEventsCache.push(event);
+              for (let ii = 0; ii < concurrentEventsCache.length; ii++) {
+                  const currentEvent = concurrentEventsCache[ii];
+                  const NpreviousConcurrentEvents = concurrentEventsCache.filter((cachedEvent, index) => {
+                      if (cachedEvent === currentEvent || index > ii)
+                          return false;
+                      if (areEvents0MinutesAndConcurrent(cachedEvent, currentEvent))
+                          return true;
+                      return (cachedEvent.start <= currentEvent.start &&
+                          cachedEvent.end > currentEvent.start);
+                  }).length;
+                  const NupcomingConcurrentEvents = concurrentEventsCache.filter((cachedEvent, index) => {
+                      if (cachedEvent === currentEvent || index < ii)
+                          return false;
+                      if (areEvents0MinutesAndConcurrent(cachedEvent, currentEvent))
+                          return true;
+                      return (cachedEvent.start < currentEvent.end &&
+                          cachedEvent.end >= currentEvent.start);
+                  }).length;
+                  currentEvent._totalConcurrentEvents =
+                      NpreviousConcurrentEvents + NupcomingConcurrentEvents + 1;
+                  currentEvent._previousConcurrentEvents = NpreviousConcurrentEvents;
+                  // TODO v3: try to use _maxConcurrentEvents for both overlap/no overlap mode, and remove _totalConcurrentEvents
+                  let maxOverlappingEvents = 0;
+                  const timePoints = [];
+                  concurrentEventsCache.forEach((cachedEvent) => {
+                      if ((cachedEvent.end > currentEvent.start &&
+                          cachedEvent.start < currentEvent.end) ||
+                          areEvents0MinutesAndConcurrent(cachedEvent, currentEvent)) {
+                          timePoints.push({ time: cachedEvent.start, type: 'start' });
+                          timePoints.push({ time: cachedEvent.end, type: 'end' });
+                      }
+                  });
+                  timePoints.sort((a, b) => a.time.localeCompare(b.time) || (a.type === 'end' ? -1 : 1));
+                  let currentOverlap = 0;
+                  timePoints.forEach((point) => {
+                      if (point.type === 'start') {
+                          currentOverlap++;
+                          maxOverlappingEvents = Math.max(maxOverlappingEvents, currentOverlap);
+                      }
+                      else {
+                          currentOverlap--;
+                      }
+                  });
+                  currentEvent._maxConcurrentEvents = maxOverlappingEvents;
+              }
+              concurrentEventsCache = [];
+              return handleEventConcurrency(sortedEvents, concurrentEventsCache, i + 1);
+          }
+          if ((nextEvent && event.end > nextEvent.start) ||
+              concurrentEventsCache.some((e) => e.end > event.start) ||
+              areBothEventsZeroMinutes) {
+              concurrentEventsCache.push(event);
+              return handleEventConcurrency(sortedEvents, concurrentEventsCache, i + 1);
+          }
+          event._totalConcurrentEvents = 1;
+          event._previousConcurrentEvents = 0;
+          event._maxConcurrentEvents = 1;
+      }
+      return sortedEvents;
+  };
+
+  const getClickDateTime = (e, $app, dayStartDateTime) => {
+      if (!(e.target instanceof HTMLElement))
+          return;
+      const DAY_GRID_CLASS_NAME = 'sx__time-grid-day';
+      const dayGridElement = e.target.classList.contains(DAY_GRID_CLASS_NAME)
+          ? e.target
+          : e.target.closest('.' + DAY_GRID_CLASS_NAME);
+      const clientY = e.clientY - dayGridElement.getBoundingClientRect().top;
+      const clickPercentageOfDay = (clientY / dayGridElement.getBoundingClientRect().height) * 100;
+      const clickTimePointsIntoDay = Math.round(($app.config.timePointsPerDay / 100) * clickPercentageOfDay);
+      return addTimePointsToDateTime(dayStartDateTime, clickTimePointsIntoDay);
+  };
+
+  const getClassNameForWeekday = (weekday) => {
+      switch (weekday) {
+          case 0:
+              return 'sx__sunday';
+          case 1:
+              return 'sx__monday';
+          case 2:
+              return 'sx__tuesday';
+          case 3:
+              return 'sx__wednesday';
+          case 4:
+              return 'sx__thursday';
+          case 5:
+              return 'sx__friday';
+          case 6:
+              return 'sx__saturday';
+          default:
+              throw new Error('Invalid weekday');
+      }
+  };
+
+  function TimeGridBackgroundEvent({ backgroundEvent, date, }) {
+      const $app = hooks.useContext(AppContext);
+      let start = backgroundEvent.start;
+      let end = backgroundEvent.end;
+      const startIsAnotherDate = dateFromDateTime(start) !== date;
+      const endIsAnotherDate = dateFromDateTime(end) !== date;
+      // get YYYY-MM-DD from start and end and add 00:00 or 23:59, if the date is not the same as the date of the background event
+      // or if it's a full-day event
+      if (dateStringRegex.test(start) || startIsAnotherDate)
+          start = start.substring(0, 10) + ' 00:00';
+      if (dateStringRegex.test(end) || endIsAnotherDate)
+          end = end.substring(0, 10) + ' 23:59';
+      // The date in event.start and event.end does not necessarily have to be during this date, since it might start before
+      // this date or end after. Nonetheless, it should appear as an event from 00:00 to 23:59 on this date in that case, and thus the start- and end-dates might have to be adjusted.
+      if (startIsAnotherDate)
+          start = date + ' ' + start.split(' ')[1];
+      if (endIsAnotherDate)
+          end = date + ' ' + end.split(' ')[1];
+      // adjust the start time according to the day boundaries
+      // otherwise the background event `top` is calculated incorrectly
+      const startTimePoints = timePointsFromString(start.split(' ')[1]);
+      if (startTimePoints < $app.config.dayBoundaries.value.start) {
+          start =
+              date +
+                  ' ' +
+                  timeStringFromTimePoints($app.config.dayBoundaries.value.start);
+      }
+      // when start and end datetimes are equal, the rendering of the background event can be skipped completely.
+      // otherwise, `height` is calculated as 5% (by `getEventHeight`) and this is misleading for a background event like "out-of-office" hours.
+      // This comparison is safe also for full-day background events, because earlier in code we add time (00:00 - 23:59) to full-day events, making start and end no longer equal in full-day event case.
+      if (start === end) {
+          return null;
+      }
+      return (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsx("div", { class: "sx__time-grid-background-event", title: backgroundEvent.title, style: {
+                  ...backgroundEvent.style,
+                  position: 'absolute',
+                  zIndex: 0,
+                  top: `${getYCoordinateInTimeGrid(start, $app.config.dayBoundaries.value, $app.config.timePointsPerDay)}%`,
+                  height: `${getEventHeight(start, end, $app.config.dayBoundaries.value, $app.config.timePointsPerDay)}%`,
+                  width: '100%',
+              } }) }));
+  }
+
+  function TimeGridDay({ calendarEvents, date, backgroundEvents, }) {
+      /**
+       * The time grid day needs to keep track of whether the mousedown event happened on a calendar event, in order to prevent
+       * click events from firing when dragging an event.
+       * */
+      const [mouseDownOnChild, setMouseDownOnChild] = hooks.useState(false);
+      const $app = hooks.useContext(AppContext);
+      const timeStringFromDayBoundary = timeStringFromTimePoints($app.config.dayBoundaries.value.start);
+      const timeStringFromDayBoundaryEnd = timeStringFromTimePoints($app.config.dayBoundaries.value.end);
+      const dayStartDateTime = setTimeInDateTimeString(date, timeStringFromDayBoundary);
+      const dayEndDateTime = $app.config.isHybridDay
+          ? addDays(setTimeInDateTimeString(date, timeStringFromDayBoundaryEnd), 1)
+          : setTimeInDateTimeString(date, timeStringFromDayBoundaryEnd);
+      const dayBoundariesDateTime = {
+          start: dayStartDateTime,
+          end: dayEndDateTime,
+      };
+      const eventsWithConcurrency = hooks.useMemo(() => {
+          const sortedEvents = calendarEvents.sort(sortEventsByStartAndEnd);
+          return handleEventConcurrency(sortedEvents);
+      }, [calendarEvents]);
+      const handleOnClick = (e, callback) => {
+          if (!callback || mouseDownOnChild)
+              return;
+          const clickDateTime = getClickDateTime(e, $app, dayStartDateTime);
+          if (clickDateTime) {
+              callback(clickDateTime, e);
+          }
+      };
+      const handleMouseDown = (e) => {
+          const callback = $app.config.callbacks.onMouseDownDateTime;
+          if (!callback || mouseDownOnChild)
+              return;
+          const clickDateTime = getClickDateTime(e, $app, dayStartDateTime);
+          if (clickDateTime) {
+              callback(clickDateTime, e);
+          }
+      };
+      const handlePointerUp = () => {
+          const msWaitToEnsureThatClickEventWasDispatched = 10;
+          setTimeout(() => {
+              setMouseDownOnChild(false);
+          }, msWaitToEnsureThatClickEventWasDispatched);
+      };
+      const baseClasses = [
+          'sx__time-grid-day',
+          getClassNameForWeekday(toJSDate(date).getDay()),
+      ];
+      const classNames = signals.useComputed(() => {
+          const newClassNames = [...baseClasses];
+          if ($app.datePickerState.selectedDate.value === date)
+              newClassNames.push('is-selected');
+          return newClassNames;
+      });
+      return (jsxRuntime.jsxs("div", { className: classNames.value.join(' '), "data-time-grid-date": date, onClick: (e) => handleOnClick(e, $app.config.callbacks.onClickDateTime), onDblClick: (e) => handleOnClick(e, $app.config.callbacks.onDoubleClickDateTime), "aria-label": getLocalizedDate(date, $app.config.locale.value), onMouseLeave: () => setMouseDownOnChild(false), onMouseUp: handlePointerUp, onTouchEnd: handlePointerUp, onMouseDown: handleMouseDown, children: [backgroundEvents.map((event) => (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsx(TimeGridBackgroundEvent, { backgroundEvent: event, date: date }) }))), eventsWithConcurrency.map((event) => (jsxRuntime.jsx(TimeGridEvent, { calendarEvent: event, dayBoundariesDateTime: dayBoundariesDateTime, setMouseDown: setMouseDownOnChild }, event.id)))] }));
+  }
+
+  const getTimeAxisHours = ({ start, end }, isHybridDay) => {
+      const hours = [];
+      let hour = Math.floor(start / 100);
+      if (isHybridDay) {
+          while (hour < 24) {
+              hours.push(hour);
+              hour += 1;
+          }
+          hour = 0;
+      }
+      const lastHour = end === 0 ? 24 : Math.ceil(end / 100);
+      while (hour < lastHour) {
+          hours.push(hour);
+          hour += 1;
+      }
+      return hours;
+  };
+
+  function TimeAxis() {
+      const $app = hooks.useContext(AppContext);
+      const [hours, setHours] = hooks.useState([]);
+      signals.useSignalEffect(() => {
+          setHours(getTimeAxisHours($app.config.dayBoundaries.value, $app.config.isHybridDay));
+          const hoursPerDay = $app.config.timePointsPerDay / 100;
+          const pixelsPerHour = $app.config.weekOptions.value.gridHeight / hoursPerDay;
+          document.documentElement.style.setProperty('--sx-week-grid-hour-height', `${pixelsPerHour}px`);
+      });
+      const formatter = new Intl.DateTimeFormat($app.config.locale.value, $app.config.weekOptions.value.timeAxisFormatOptions);
+      const hourCustomComponentFn = $app.config._customComponentFns.weekGridHour;
+      const hourCCIDs = hooks.useMemo(() => {
+          if (!hourCustomComponentFn)
+              return [];
+          return hours.map(() => `custom-week-grid-hour-${randomStringId()}`);
+      }, [hours]);
+      hooks.useEffect(() => {
+          if (hourCustomComponentFn && hourCCIDs.length) {
+              hours.forEach((hour, idx) => {
+                  const el = document.querySelector(`[data-ccid="${hourCCIDs[idx]}"]`);
+                  if (!(el instanceof HTMLElement)) {
+                      return console.warn('Could not find element for custom component weekGridHour');
+                  }
+                  hourCustomComponentFn(el, { hour });
+              });
+          }
+      }, [hours, hourCCIDs]);
+      return (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsx("div", { className: "sx__week-grid__time-axis", children: hours.map((hour, index) => (jsxRuntime.jsxs("div", { className: "sx__week-grid__hour", children: [hourCustomComponentFn && hourCCIDs.length && (jsxRuntime.jsx("div", { "data-ccid": hourCCIDs[index] })), !hourCustomComponentFn && (jsxRuntime.jsx("span", { className: "sx__week-grid__hour-text", children: formatter.format(new Date(0, 0, 0, hour)) }))] }))) }) }));
+  }
+
+  function DateAxis({ week }) {
+      const $app = hooks.useContext(AppContext);
+      const getClassNames = (date) => {
+          const classNames = [
+              'sx__week-grid__date',
+              getClassNameForWeekday(date.getDay()),
+          ];
+          if (isToday(date)) {
+              classNames.push('sx__week-grid__date--is-today');
+          }
+          return classNames.join(' ');
+      };
+      const weekGridDateCustomComponentFn = $app.config._customComponentFns.weekGridDate;
+      const weekGridDateCCIDs = hooks.useState(() => Array.from({ length: 7 }, () => `custom-week-grid-date-${randomStringId()}`));
+      hooks.useEffect(() => {
+          if (weekGridDateCustomComponentFn) {
+              week.forEach((date, idx) => {
+                  const el = document.querySelector(`[data-ccid="${weekGridDateCCIDs[0][idx]}"]`);
+                  if (!(el instanceof HTMLElement)) {
+                      return console.warn('Could not find element for custom component weekGridDate');
+                  }
+                  weekGridDateCustomComponentFn(el, {
+                      date: toDateString$1(date),
+                  });
+              });
+          }
+      }, [week]);
+      return (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsx("div", { className: "sx__week-grid__date-axis", children: week.map((date, idx) => (jsxRuntime.jsxs("div", { className: getClassNames(date), "data-date": toDateString$1(date), children: [weekGridDateCustomComponentFn && (jsxRuntime.jsx("div", { "data-ccid": weekGridDateCCIDs[0][idx] })), !weekGridDateCustomComponentFn && (jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [jsxRuntime.jsx("div", { className: "sx__week-grid__day-name", children: getDayNameShort(date, $app.config.locale.value) }), jsxRuntime.jsx("div", { className: "sx__week-grid__date-number", children: date.getDate() })] }))] }))) }) }));
+  }
+
+  const sortEventsForWeekView = (allCalendarEvents) => {
+      const dateGridEvents = [];
+      const timeGridEvents = [];
+      for (const event of allCalendarEvents) {
+          if (event._isSingleDayTimed || event._isSingleHybridDayTimed) {
+              timeGridEvents.push(event);
+              continue;
+          }
+          if (event._isSingleDayFullDay ||
+              event._isMultiDayFullDay ||
+              event._isMultiDayTimed) {
+              dateGridEvents.push(event);
+          }
+      }
+      return { timeGridEvents, dateGridEvents };
+  };
+
+  const createOneDay = (week, date) => {
+      const dateString = toDateString$1(date);
+      week[dateString] = {
+          date: dateString,
+          timeGridEvents: [],
+          dateGridEvents: {},
+          backgroundEvents: [],
+      };
+      return week;
+  };
+  const createWeek = ($app) => {
+      if ($app.calendarState.view.value === InternalViewName.Day)
+          return createOneDay({}, toJSDate($app.calendarState.range.value.start));
+      // Week mode
+      return $app.timeUnitsImpl
+          .getWeekFor(toJSDate($app.datePickerState.selectedDate.value))
+          .slice(0, $app.config.weekOptions.value.nDays)
+          .reduce(createOneDay, {});
+  };
+
+  const positionInTimeGrid = (timeGridEvents, week, $app) => {
+      var _a;
+      for (const event of timeGridEvents) {
+          const range = $app.calendarState.range.value;
+          if (event.start >= range.start && event.end <= range.end) {
+              let date = dateFromDateTime(event.start);
+              if ($app.config.isHybridDay) {
+                  const previousDayStart = `${addDays(date, -1)} ${timeStringFromTimePoints($app.config.dayBoundaries.value.start)}`;
+                  const previousDayEnd = `${date} ${timeStringFromTimePoints($app.config.dayBoundaries.value.end)}`;
+                  const actualDayStart = `${date} ${timeStringFromTimePoints($app.config.dayBoundaries.value.start)}`;
+                  if (event.start > previousDayStart &&
+                      event.start < previousDayEnd &&
+                      event.start < actualDayStart) {
+                      date = addDays(date, -1);
+                  }
+              }
+              (_a = week[date]) === null || _a === void 0 ? void 0 : _a.timeGridEvents.push(event);
+          }
+      }
+      return week;
+  };
+
+  InternalViewName.Week;
+  const DEFAULT_DAY_BOUNDARIES = {
+      start: 0,
+      end: 2400,
+  };
+  const DEFAULT_WEEK_GRID_HEIGHT = 1600;
+  const DATE_GRID_BLOCKER = 'blocker';
+
+  /**
+   * Create a table-like representation of the week, where each cell can hold a full-day event or multiple-day-timed event.
+   * If an event lasts more than one day, it creates blockers in the grid for its subsequent days, so that events don't collide.
+   * For example:
+   *
+   * |  Mo    | Tue    |   We   |  Thu   |  Fri   | Sat    | Sun    |
+   * | e1     | blocker| blocker| blocker| blocker| blocker| blocker|
+   * |        |  e2    | blocker|        |  e4    |        |        |
+   * |        |        |  e3    |        |        |        |        |
+   * */
+  const positionInDateGrid = (sortedDateGridEvents, week) => {
+      const weekDates = Object.keys(week).sort();
+      const firstDateOfWeek = weekDates[0];
+      const lastDateOfWeek = weekDates[weekDates.length - 1];
+      const occupiedLevels = new Set();
+      for (const event of sortedDateGridEvents) {
+          const eventOriginalStartDate = dateFromDateTime(event.start);
+          const eventOriginalEndDate = dateFromDateTime(event.end);
+          const isEventStartInWeek = !!week[eventOriginalStartDate];
+          let isEventInWeek = isEventStartInWeek;
+          if (!isEventStartInWeek &&
+              eventOriginalStartDate < firstDateOfWeek &&
+              eventOriginalEndDate >= firstDateOfWeek) {
+              isEventInWeek = true;
+          }
+          if (!isEventInWeek)
+              continue;
+          const firstDateOfEvent = isEventStartInWeek
+              ? eventOriginalStartDate
+              : firstDateOfWeek;
+          const lastDateOfEvent = eventOriginalEndDate <= lastDateOfWeek
+              ? eventOriginalEndDate
+              : lastDateOfWeek;
+          const eventDays = Object.values(week).filter((day) => {
+              return day.date >= firstDateOfEvent && day.date <= lastDateOfEvent;
+          });
+          let levelInWeekForEvent;
+          let testLevel = 0;
+          while (levelInWeekForEvent === undefined) {
+              const isLevelFree = eventDays.every((day) => {
+                  return !day.dateGridEvents[testLevel];
+              });
+              if (isLevelFree) {
+                  levelInWeekForEvent = testLevel;
+                  occupiedLevels.add(testLevel);
+              }
+              else
+                  testLevel++;
+          }
+          for (const [eventDayIndex, eventDay] of eventDays.entries()) {
+              if (eventDayIndex === 0) {
+                  event._nDaysInGrid = eventDays.length;
+                  eventDay.dateGridEvents[levelInWeekForEvent] = event;
+              }
+              else {
+                  eventDay.dateGridEvents[levelInWeekForEvent] = DATE_GRID_BLOCKER;
+              }
+          }
+      }
+      for (const level of Array.from(occupiedLevels)) {
+          for (const [, day] of Object.entries(week)) {
+              if (!day.dateGridEvents[level]) {
+                  day.dateGridEvents[level] = undefined;
+              }
+          }
+      }
+      return week;
+  };
+
+  const getWidthToSubtract = (hasOverflowLeft, hasOverflowRight, enableOverflowSubtraction) => {
+      let widthToSubtract = 2; // 2px for all events, to leave some space between them
+      const eventOverflowMargin = 10; // CORRELATION ID: 1
+      if (hasOverflowLeft && enableOverflowSubtraction)
+          widthToSubtract += eventOverflowMargin;
+      if (hasOverflowRight && enableOverflowSubtraction)
+          widthToSubtract += eventOverflowMargin;
+      return widthToSubtract;
+  };
+  const getBorderRadius = (hasOverflowLeft, hasOverflowRight, forceZeroRule) => {
+      return {
+          borderBottomLeftRadius: hasOverflowLeft || forceZeroRule ? 0 : undefined,
+          borderTopLeftRadius: hasOverflowLeft || forceZeroRule ? 0 : undefined,
+          borderBottomRightRadius: hasOverflowRight || forceZeroRule ? 0 : undefined,
+          borderTopRightRadius: hasOverflowRight || forceZeroRule ? 0 : undefined,
+      };
+  };
+
+  function DateGridEvent({ calendarEvent, gridRow, isCopy, }) {
+      var _a, _b, _c, _d;
+      const $app = hooks.useContext(AppContext);
+      const { eventCopy, updateCopy, createDragStartTimeout, setClickedEventIfNotDragging, setClickedEvent, } = useEventInteractions($app);
+      const eventCSSVariables = {
+          borderInlineStart: `4px solid var(--sx-color-${calendarEvent._color})`,
+          color: `var(--sx-color-on-${calendarEvent._color}-container)`,
+          backgroundColor: `var(--sx-color-${calendarEvent._color}-container)`,
+      };
+      const handleStartDrag = (uiEvent) => {
+          var _a;
+          if (!$app.config.plugins.dragAndDrop)
+              return;
+          if ((_a = calendarEvent._options) === null || _a === void 0 ? void 0 : _a.disableDND)
+              return;
+          if (isUIEventTouchEvent(uiEvent))
+              uiEvent.preventDefault();
+          const newEventCopy = deepCloneEvent(calendarEvent, $app);
+          updateCopy(newEventCopy);
+          $app.config.plugins.dragAndDrop.createDateGridDragHandler({
+              eventCoordinates: getEventCoordinates(uiEvent),
+              eventCopy: newEventCopy,
+              updateCopy,
+              $app,
+          });
+      };
+      const startsBeforeWeek = dateFromDateTime(calendarEvent.start) <
+          dateFromDateTime($app.calendarState.range.value.start);
+      const endsAfterWeek = dateFromDateTime(calendarEvent.end) >
+          dateFromDateTime($app.calendarState.range.value.end);
+      const hasOverflowLeft = hooks.useMemo(() => {
+          if ($app.config.direction === 'ltr') {
+              return startsBeforeWeek;
+          }
+          return endsAfterWeek;
+      }, [startsBeforeWeek, endsAfterWeek]);
+      const hasOverflowRight = hooks.useMemo(() => {
+          if ($app.config.direction === 'ltr') {
+              return endsAfterWeek;
+          }
+          return startsBeforeWeek;
+      }, [startsBeforeWeek, endsAfterWeek]);
+      const overflowStyles = { backgroundColor: eventCSSVariables.backgroundColor };
+      const customComponent = $app.config._customComponentFns.dateGridEvent;
+      let customComponentId = customComponent
+          ? 'custom-date-grid-event-' + randomStringId() // needs a unique string to support event recurrence
+          : undefined;
+      if (isCopy && customComponentId)
+          customComponentId += '-copy';
+      hooks.useEffect(() => {
+          if (!customComponent)
+              return;
+          customComponent(getElementByCCID(customComponentId), {
+              calendarEvent: calendarEvent._getExternalEvent(),
+          });
+      }, [calendarEvent, eventCopy]);
+      const startResize = (mouseEvent) => {
+          mouseEvent.stopPropagation();
+          const eventCopy = deepCloneEvent(calendarEvent, $app);
+          updateCopy(eventCopy);
+          $app.config.plugins.resize.createDateGridEventResizer(eventCopy, updateCopy, mouseEvent);
+      };
+      const handleKeyDown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+              e.stopPropagation();
+              setClickedEvent(e, calendarEvent);
+              invokeOnEventClickCallback($app, calendarEvent, e);
+              nextTick(() => {
+                  focusModal($app);
+              });
+          }
+      };
+      const eventClasses = [
+          'sx__event',
+          'sx__date-grid-event',
+          'sx__date-grid-cell',
+      ];
+      if (isCopy)
+          eventClasses.push('sx__date-grid-event--copy');
+      if (wasEventAddedInLastSecond(calendarEvent))
+          eventClasses.push('is-event-new');
+      if (hasOverflowLeft)
+          eventClasses.push('sx__date-grid-event--overflow-left');
+      if (hasOverflowRight)
+          eventClasses.push('sx__date-grid-event--overflow-right');
+      if ((_a = calendarEvent._options) === null || _a === void 0 ? void 0 : _a.additionalClasses)
+          eventClasses.push(...calendarEvent._options.additionalClasses);
+      const borderInlineStartNonCustom = startsBeforeWeek
+          ? 'none'
+          : eventCSSVariables.borderInlineStart;
+      const hasCustomContent = (_b = calendarEvent._customContent) === null || _b === void 0 ? void 0 : _b.dateGrid;
+      return (jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [jsxRuntime.jsxs("div", { id: isCopy ? getTimeGridEventCopyElementId(calendarEvent.id) : undefined, tabIndex: 0, "aria-label": calendarEvent.title +
+                      ' ' +
+                      getTimeStamp(calendarEvent, $app.config.locale.value, $app.translate('to')), role: "button", "data-ccid": customComponentId, "data-event-id": calendarEvent.id, onMouseDown: (e) => createDragStartTimeout(handleStartDrag, e), onMouseUp: (e) => setClickedEventIfNotDragging(calendarEvent, e), onTouchStart: (e) => createDragStartTimeout(handleStartDrag, e), onTouchEnd: (e) => setClickedEventIfNotDragging(calendarEvent, e), onClick: (e) => invokeOnEventClickCallback($app, calendarEvent, e), onDblClick: (e) => invokeOnEventDoubleClickCallback($app, calendarEvent, e), onKeyDown: handleKeyDown, className: eventClasses.join(' '), style: {
+                      width: `calc(${calendarEvent._nDaysInGrid * 100}% - ${getWidthToSubtract(hasOverflowLeft, hasOverflowRight, !customComponent)}px)`,
+                      gridRow,
+                      display: eventCopy ? 'none' : 'flex',
+                      padding: customComponent ? '0px' : undefined,
+                      borderInlineStart: customComponent
+                          ? undefined
+                          : borderInlineStartNonCustom,
+                      color: customComponent ? undefined : eventCSSVariables.color,
+                      backgroundColor: customComponent
+                          ? undefined
+                          : eventCSSVariables.backgroundColor,
+                      ...getBorderRadius(hasOverflowLeft, hasOverflowRight, !!customComponent),
+                  }, children: [!customComponent && !hasCustomContent && (jsxRuntime.jsxs(preact.Fragment, { children: [hasOverflowLeft && (jsxRuntime.jsx("div", { className: 'sx__date-grid-event--left-overflow', style: overflowStyles })), jsxRuntime.jsxs("span", { className: "sx__date-grid-event-text", children: [calendarEvent.title, " \u00A0", dateTimeStringRegex.test(calendarEvent.start) && (jsxRuntime.jsx("span", { className: "sx__date-grid-event-time", children: timeFn(calendarEvent.start, $app.config.locale.value) }))] }), hasOverflowRight && (jsxRuntime.jsx("div", { className: 'sx__date-grid-event--right-overflow', style: overflowStyles }))] })), hasCustomContent && (jsxRuntime.jsx("div", { dangerouslySetInnerHTML: {
+                              __html: ((_c = calendarEvent._customContent) === null || _c === void 0 ? void 0 : _c.dateGrid) || '',
+                          } })), $app.config.plugins.resize &&
+                          !((_d = calendarEvent._options) === null || _d === void 0 ? void 0 : _d.disableResize) &&
+                          !endsAfterWeek && (jsxRuntime.jsx("div", { className: "sx__date-grid-event-resize-handle", onMouseDown: startResize, onTouchStart: startResize }))] }), eventCopy && (jsxRuntime.jsx(DateGridEvent, { calendarEvent: eventCopy, gridRow: gridRow, isCopy: true }))] }));
+  }
+
+  function DateGridDay({ calendarEvents, date, backgroundEvents, }) {
+      const $app = hooks.useContext(AppContext);
+      const dateStart = date + ' 00:00';
+      const dateEnd = date + ' 23:59';
+      const fullDayBackgroundEvent = backgroundEvents.find((event) => {
+          const eventStartWithTime = dateStringRegex.test(event.start)
+              ? event.start + ' 00:00'
+              : event.start;
+          const eventEndWithTime = dateStringRegex.test(event.end)
+              ? event.end + ' 23:59'
+              : event.end;
+          return eventStartWithTime <= dateStart && eventEndWithTime >= dateEnd;
+      });
+      const handleMouseDown = (e) => {
+          const callback = $app.config.callbacks.onMouseDownDateGridDate;
+          if (!callback)
+              return;
+          callback(date, e);
+      };
+      return (jsxRuntime.jsxs("div", { className: "sx__date-grid-day", "data-date-grid-date": date, children: [fullDayBackgroundEvent && (jsxRuntime.jsx("div", { className: "sx__date-grid-background-event", title: fullDayBackgroundEvent.title, style: {
+                      ...fullDayBackgroundEvent.style,
+                  } })), Object.values(calendarEvents).map((event, index) => {
+                  if (event === DATE_GRID_BLOCKER || !event)
+                      return (jsxRuntime.jsx("div", { className: "sx__date-grid-cell", style: { gridRow: index + 1 }, onMouseDown: handleMouseDown }));
+                  return (jsxRuntime.jsx(DateGridEvent, { calendarEvent: event, gridRow: index + 1 }, event.start + event.end));
+              }), jsxRuntime.jsx("div", { className: 'sx__spacer', onMouseDown: handleMouseDown })] }));
+  }
+
+  const filterByRange = (events, range) => {
+      return events.filter((event) => {
+          let rangeStart = range.start;
+          let rangeEnd = range.end;
+          if (dateStringRegex.test(rangeStart))
+              rangeStart = rangeStart + ' 00:00';
+          if (dateStringRegex.test(rangeEnd))
+              rangeEnd = rangeEnd + ' 23:59';
+          let eventStart = event.start;
+          let eventEnd = event.end;
+          if (dateStringRegex.test(eventStart))
+              eventStart = eventStart + ' 00:00';
+          if (dateStringRegex.test(eventEnd))
+              eventEnd = eventEnd + ' 23:59';
+          const eventStartsInRange = eventStart >= rangeStart && eventStart <= rangeEnd;
+          const eventEndInRange = eventEnd >= rangeStart && eventEnd <= rangeEnd;
+          const eventStartBeforeAndEventEndAfterRange = eventStart < rangeStart && eventEnd > rangeEnd;
+          return (eventStartsInRange ||
+              eventEndInRange ||
+              eventStartBeforeAndEventEndAfterRange);
+      });
+  };
+
+  const WeekWrapper = ({ $app, id }) => {
+      document.documentElement.style.setProperty('--sx-week-grid-height', `${$app.config.weekOptions.value.gridHeight}px`);
+      const week = signals.useComputed(() => {
+          var _a, _b;
+          const rangeStart = (_a = $app.calendarState.range.value) === null || _a === void 0 ? void 0 : _a.start;
+          const rangeEnd = (_b = $app.calendarState.range.value) === null || _b === void 0 ? void 0 : _b.end;
+          if (!rangeStart || !rangeEnd)
+              return {};
+          let newWeek = createWeek($app);
+          const filteredEvents = $app.calendarEvents.filterPredicate.value
+              ? $app.calendarEvents.list.value.filter($app.calendarEvents.filterPredicate.value)
+              : $app.calendarEvents.list.value;
+          const { dateGridEvents, timeGridEvents } = sortEventsForWeekView(filteredEvents);
+          newWeek = positionInDateGrid(dateGridEvents.sort(sortEventsByStartAndEnd), newWeek);
+          Object.entries(newWeek).forEach(([date, day]) => {
+              day.backgroundEvents = filterByRange($app.calendarEvents.backgroundEvents.value, {
+                  start: date,
+                  end: date,
+              });
+          });
+          newWeek = positionInTimeGrid(timeGridEvents, newWeek, $app);
+          return newWeek;
+      });
+      return (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsx(AppContext.Provider, { value: $app, children: jsxRuntime.jsxs("div", { className: "sx__week-wrapper", id: id, children: [jsxRuntime.jsx("div", { className: "sx__week-header", children: jsxRuntime.jsxs("div", { className: "sx__week-header-content", children: [jsxRuntime.jsx(DateAxis, { week: Object.values(week.value).map((day) => toJSDate(day.date)) }), jsxRuntime.jsx("div", { className: "sx__date-grid", "aria-label": $app.translate('Full day- and multiple day events'), children: Object.values(week.value).map((day) => (jsxRuntime.jsx(DateGridDay, { date: day.date, calendarEvents: day.dateGridEvents, backgroundEvents: day.backgroundEvents }, day.date))) }), jsxRuntime.jsx("div", { className: "sx__week-header-border" })] }) }), jsxRuntime.jsxs("div", { className: "sx__week-grid", children: [jsxRuntime.jsx(TimeAxis, {}), Object.values(week.value).map((day) => (jsxRuntime.jsx(TimeGridDay, { calendarEvents: day.timeGridEvents, backgroundEvents: day.backgroundEvents, date: day.date }, day.date)))] })] }) }) }));
+  };
+
+  const getRangeStartGivenDayBoundaries = (calendarConfig, date) => {
+      return `${toDateString$1(date)} ${timeStringFromTimePoints(calendarConfig.dayBoundaries.value.start)}`;
+  };
+  const getRangeEndGivenDayBoundaries = (calendarConfig, date) => {
+      let dayEndTimeString = timeStringFromTimePoints(calendarConfig.dayBoundaries.value.end);
+      let newRangeEndDate = toDateString$1(date);
+      if (calendarConfig.isHybridDay) {
+          newRangeEndDate = addDays(newRangeEndDate, 1);
+      }
+      if (calendarConfig.dayBoundaries.value.end === 2400) {
+          dayEndTimeString = '23:59';
+      }
+      return `${newRangeEndDate} ${dayEndTimeString}`;
+  };
+  const setRangeForWeek = (config) => {
+      const weekForDate = config.timeUnitsImpl
+          .getWeekFor(toJSDate(config.date))
+          .slice(0, config.calendarConfig.weekOptions.value.nDays);
+      return {
+          start: getRangeStartGivenDayBoundaries(config.calendarConfig, weekForDate[0]),
+          end: getRangeEndGivenDayBoundaries(config.calendarConfig, weekForDate[weekForDate.length - 1]),
+      };
+  };
+  const setRangeForMonth = (config) => {
+      const { year, month } = toIntegers(config.date);
+      const monthForDate = config.timeUnitsImpl.getMonthWithTrailingAndLeadingDays(year, month);
+      const newRangeEndDate = toDateString$1(monthForDate[monthForDate.length - 1][monthForDate[monthForDate.length - 1].length - 1]);
+      return {
+          start: toDateTimeString(monthForDate[0][0]),
+          end: `${newRangeEndDate} 23:59`,
+      };
+  };
+  const setRangeForDay = (config) => {
+      return {
+          start: getRangeStartGivenDayBoundaries(config.calendarConfig, toJSDate(config.date)),
+          end: getRangeEndGivenDayBoundaries(config.calendarConfig, toJSDate(config.date)),
+      };
+  };
+
+  const config$4 = {
+      name: InternalViewName.Week,
+      label: 'Week',
+      Component: WeekWrapper,
+      setDateRange: setRangeForWeek,
+      hasSmallScreenCompat: false,
+      hasWideScreenCompat: true,
+      backwardForwardFn: addDays,
+      backwardForwardUnits: 7,
+  };
+  const viewWeek = createPreactView(config$4);
+  const createViewWeek = () => createPreactView(config$4);
+
+  const DayWrapper = ({ $app, id }) => {
+      return jsxRuntime.jsx(WeekWrapper, { "$app": $app, id: id });
+  };
+
+  const config$3 = {
+      name: InternalViewName.Day,
+      label: 'Day',
+      setDateRange: setRangeForDay,
+      hasWideScreenCompat: true,
+      hasSmallScreenCompat: true,
+      Component: DayWrapper,
+      backwardForwardFn: addDays,
+      backwardForwardUnits: 1,
+  };
+  const viewDay = createPreactView(config$3);
+  const createViewDay = () => createPreactView(config$3);
+
+  // Changed in quarto-schedulex: ISO week numbers, see README.md of the extension
+  const getWeekNumber = (d, firstDayOfWeek) => {
+      d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      // The Thursday of a week decides its number
+      const weekday = (day) => (day - firstDayOfWeek + 7) % 7;
+      d.setUTCDate(d.getUTCDate() - weekday(d.getUTCDay()) + weekday(4));
+      const dayOfYear = (d.getTime() - Date.UTC(d.getUTCFullYear(), 0, 1)) / 86400000;
+      return Math.floor(dayOfYear / 7) + 1;
+  };
+
+  function WeekNumber() {
+      const $app = hooks.useContext(AppContext);
+      return (jsxRuntime.jsx("div", { className: "sx__calendar-header__week-number", children: $app.translate('CW', {
+              week: getWeekNumber(toJSDate($app.datePickerState.selectedDate.value), $app.config.firstDayOfWeek.value),
+          }) }));
+  }
+
   function CalendarHeader() {
       const $app = hooks.useContext(AppContext);
       const datePickerAppSingleton = new DatePickerAppSingletonBuilder()
@@ -1203,23 +2358,39 @@
       const headerContentRightAppendId = hooks.useState(headerContentRightAppend ? randomStringId() : undefined)[0];
       hooks.useEffect(() => {
           if (headerContent) {
-              headerContent(getElementByCCID(headerContentId), {});
+              headerContent(getElementByCCID(headerContentId), { $app });
           }
           if (headerContentLeftPrepend && headerContentLeftPrependId) {
-              headerContentLeftPrepend(getElementByCCID(headerContentLeftPrependId), {});
+              headerContentLeftPrepend(getElementByCCID(headerContentLeftPrependId), {
+                  $app,
+              });
           }
           if (headerContentLeftAppend) {
-              headerContentLeftAppend(getElementByCCID(headerContentLeftAppendId), {});
+              headerContentLeftAppend(getElementByCCID(headerContentLeftAppendId), {
+                  $app,
+              });
           }
           if (headerContentRightPrepend) {
-              headerContentRightPrepend(getElementByCCID(headerContentRightPrependId), {});
+              headerContentRightPrepend(getElementByCCID(headerContentRightPrependId), {
+                  $app,
+              });
           }
           if (headerContentRightAppend) {
-              headerContentRightAppend(getElementByCCID(headerContentRightAppendId), {});
+              headerContentRightAppend(getElementByCCID(headerContentRightAppendId), {
+                  $app,
+              });
           }
-      }, []);
+      }, [
+          $app.datePickerState.selectedDate.value,
+          $app.calendarState.range.value,
+          $app.calendarState.isDark.value,
+          $app.calendarState.isCalendarSmall.value,
+      ]);
       const keyForRerenderingOnLocaleChange = $app.config.locale.value;
-      return (jsxRuntime.jsx("header", { className: 'sx__calendar-header', "data-ccid": headerContentId, children: !headerContent && (jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [jsxRuntime.jsxs("div", { className: 'sx__calendar-header-content', children: [headerContentLeftPrependId && (jsxRuntime.jsx("div", { "data-ccid": headerContentLeftPrependId })), jsxRuntime.jsx(TodayButton, {}), jsxRuntime.jsx(ForwardBackwardNavigation, {}), jsxRuntime.jsx(RangeHeading, {}), headerContentLeftAppendId && (jsxRuntime.jsx("div", { "data-ccid": headerContentLeftAppendId }))] }), jsxRuntime.jsxs("div", { className: 'sx__calendar-header-content', children: [headerContentRightPrependId && (jsxRuntime.jsx("div", { "data-ccid": headerContentRightPrependId })), $app.config.views.value.length > 1 && (jsxRuntime.jsx(ViewSelection, {}, keyForRerenderingOnLocaleChange + '-view-selection')), jsxRuntime.jsx(AppWrapper, { "$app": datePickerAppSingleton }), headerContentRightAppendId && (jsxRuntime.jsx("div", { "data-ccid": headerContentRightAppendId }))] })] })) }));
+      const isDayOrWeekView = hooks.useMemo(() => {
+          return [viewWeek.name, viewDay.name].includes($app.calendarState.view.value);
+      }, [$app.calendarState.view.value]);
+      return (jsxRuntime.jsx("header", { className: 'sx__calendar-header', "data-ccid": headerContentId, children: !headerContent && (jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [jsxRuntime.jsxs("div", { className: 'sx__calendar-header-content', children: [headerContentLeftPrependId && (jsxRuntime.jsx("div", { "data-ccid": headerContentLeftPrependId })), jsxRuntime.jsx(TodayButton, {}), jsxRuntime.jsx(ForwardBackwardNavigation, {}), jsxRuntime.jsx(RangeHeading, {}, $app.config.locale.value), $app.config.showWeekNumbers.value && isDayOrWeekView && (jsxRuntime.jsx(WeekNumber, {})), headerContentLeftAppendId && (jsxRuntime.jsx("div", { "data-ccid": headerContentLeftAppendId }))] }), jsxRuntime.jsxs("div", { className: 'sx__calendar-header-content', children: [headerContentRightPrependId && (jsxRuntime.jsx("div", { "data-ccid": headerContentRightPrependId })), $app.config.views.value.length > 1 && (jsxRuntime.jsx(ViewSelection, {}, keyForRerenderingOnLocaleChange + '-view-selection')), jsxRuntime.jsx(AppWrapper, { "$app": datePickerAppSingleton }), headerContentRightAppendId && (jsxRuntime.jsx("div", { "data-ccid": headerContentRightAppendId }))] })] })) }));
   }
 
   const setWrapperElement = ($app, calendarId) => {
@@ -1266,10 +2437,14 @@
       setScreenSizeCompatibleView($app, isSmall);
   };
 
+  const getClassForView = ($app) => {
+      return `is-${$app.calendarState.view.value}-view`;
+  };
   function useWrapperClasses($app) {
       const calendarWrapperClass = 'sx__calendar-wrapper';
       const [wrapperClasses, setWrapperClasses] = hooks.useState([
           calendarWrapperClass,
+          getClassForView($app),
       ]);
       signals.useSignalEffect(() => {
           const classes = [calendarWrapperClass];
@@ -1277,6 +2452,9 @@
               classes.push('sx__is-calendar-small');
           if ($app.calendarState.isDark.value)
               classes.push('is-dark');
+          if ($app.config.theme === 'shadcn')
+              classes.push('is-shadcn');
+          classes.push(getClassForView($app));
           setWrapperClasses(classes);
       });
       return wrapperClasses;
@@ -1341,6 +2519,9 @@
       const [transitionClass, setTransitionClass] = hooks.useState('');
       signals.useSignalEffect(() => {
           var _a, _b;
+          // There is no reason to transition sideways, because the list view is expanded vertically, unlike the other views
+          if ($app.calendarState.view.value === InternalViewName.List)
+              return;
           const newRangeStartIsLaterThanPrevious = (((_a = $app.calendarState.range.value) === null || _a === void 0 ? void 0 : _a.start) || '') > previousRangeStart;
           setTransitionClass(newRangeStartIsLaterThanPrevious ? 'sx__slide-left' : 'sx__slide-right');
           setTimeout(() => {
@@ -1383,6 +2564,7 @@
       }
       add(event) {
           const newEvent = externalEventToInternal(event, this.$app.config);
+          newEvent._createdAt = new Date();
           const copiedEvents = [...this.$app.calendarEvents.list.value];
           copiedEvents.push(newEvent);
           this.$app.calendarEvents.list.value = copiedEvents;
@@ -1424,6 +2606,12 @@
               writable: true,
               value: void 0
           });
+          Object.defineProperty(this, "calendarContainerEl", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
           this.events = new EventsFacadeImpl(this.$app);
           invokePluginsBeforeRender(this.$app);
           Object.values(this.$app.config.plugins).forEach((plugin) => {
@@ -1439,7 +2627,18 @@
           }
       }
       render(el) {
+          this.calendarContainerEl = el;
           preact.render(preact.createElement(CalendarWrapper, { $app: this.$app }), el);
+      }
+      destroy() {
+          Object.values(this.$app.config.plugins || {}).forEach((plugin) => {
+              if (!plugin || !plugin.destroy)
+                  return;
+              plugin.destroy();
+          });
+          if (this.calendarContainerEl) {
+              preact.render(null, this.calendarContainerEl);
+          }
       }
       setTheme(theme) {
           this.$app.calendarState.isDark.value = theme === 'dark';
@@ -1621,13 +2820,45 @@
           delimiter: DateFormatDelimiter.DASH,
           order: DateFormatOrder.YMD,
       },
+      dashDMY: {
+          delimiter: DateFormatDelimiter.DASH,
+          order: DateFormatOrder.DMY,
+      },
   };
   const dateFormatLocalizedRules = new Map([
-      ['en-US', formatRules.slashMDY],
-      ['en-GB', formatRules.slashDMY],
-      ['zh-CN', formatRules.slashYMD],
+      ['ca-ES', formatRules.slashDMY],
+      ['cs-CZ', formatRules.periodDMY],
+      ['da-DK', formatRules.periodDMY],
       ['de-DE', formatRules.periodDMY],
+      ['en-GB', formatRules.slashDMY],
+      ['en-US', formatRules.slashMDY],
+      ['es-ES', formatRules.slashDMY],
+      ['et-EE', formatRules.periodDMY],
+      ['fi-FI', formatRules.periodDMY],
+      ['fr-FR', formatRules.slashDMY],
+      ['fr-CH', formatRules.periodDMY],
+      ['hr-HR', formatRules.periodDMY],
+      ['id-ID', formatRules.slashDMY],
+      ['it-IT', formatRules.slashDMY],
+      ['ja-JP', formatRules.slashYMD],
+      ['ko-KR', formatRules.slashYMD],
+      ['ky-KG', formatRules.slashDMY],
+      ['lt-LT', formatRules.dashYMD],
+      ['mk-MK', formatRules.periodDMY],
+      ['nl-NL', formatRules.dashDMY],
+      ['pl-PL', formatRules.periodDMY],
+      ['pt-BR', formatRules.slashDMY],
+      ['ro-RO', formatRules.periodDMY],
+      ['ru-RU', formatRules.periodDMY],
+      ['sk-SK', formatRules.periodDMY],
+      ['sl-SI', formatRules.periodDMY],
+      ['sr-Latn-RS', formatRules.periodDMY],
+      ['sr-RS', formatRules.periodDMY],
       ['sv-SE', formatRules.dashYMD],
+      ['tr-TR', formatRules.periodDMY],
+      ['uk-UA', formatRules.periodDMY],
+      ['zh-CN', formatRules.slashYMD],
+      ['zh-TW', formatRules.slashYMD],
   ]);
 
   class LocaleNotSupportedError extends Error {
@@ -1694,8 +2925,10 @@
       const selectedDate = signals.signal(initialSelectedDate);
       const datePickerDate = signals.signal(initialSelectedDate || currentDayDateString);
       const isDark = signals.signal(((_a = config.style) === null || _a === void 0 ? void 0 : _a.dark) || false);
-      const inputDisplayedValue = signals.signal(selectedDateParam || '');
-      const lastValidDisplayedValue = signals.signal(selectedDateParam || '');
+      const inputDisplayedValue = signals.signal(selectedDateParam
+          ? toLocalizedDateString(toJSDate(selectedDateParam), config.locale.value)
+          : '');
+      const lastValidDisplayedValue = signals.signal(inputDisplayedValue.value);
       signals.effect(() => {
           try {
               const newValue = toDateString(inputDisplayedValue.value, config.locale.value);
@@ -1706,9 +2939,10 @@
               selectedDate.value = newValue;
               datePickerDate.value = newValue;
               lastValidDisplayedValue.value = inputDisplayedValue.value;
+              // eslint-disable-next-line @typescript-eslint/no-unused-vars
           }
-          catch (e) {
-              // nothing to do
+          catch (_e) {
+              // Nothing to do here. We don't want to log errors when users are typing invalid formats
           }
       });
       let wasInitialized = false;
@@ -1738,13 +2972,54 @@
       };
   };
 
+  const datePickerArEG = {
+      Date: 'التاريخ',
+      'MM/DD/YYYY': 'DD/MM/YYYY', // Keep format unchanged unless you want to localize it
+      'Next month': 'الشهر القادم',
+      'Previous month': 'الشهر السابق',
+      'Choose Date': 'اختر التاريخ',
+  };
+
+  const timePickerArEG = {
+      Time: 'الوقت',
+      AM: 'ص',
+      PM: 'م',
+      Cancel: 'إلغاء',
+      OK: 'موافق',
+      'Select time': 'اختر الوقت',
+  };
+
+  const calendarArEG = {
+      Today: 'اليوم',
+      Month: 'الشهر',
+      Week: 'الأسبوع',
+      Day: 'اليوم',
+      List: 'القائمة',
+      'Select View': 'اختر العرض',
+      '+ {{n}} events': '+ {{n}} الأحداث',
+      '+ 1 event': '+ 1 حدث',
+      'No events': 'لا توجد أحداث',
+      'Next period': 'الفترة التالية',
+      'Previous period': 'الفترة السابقة',
+      to: 'إلى', // as in 2/1/2020 to 2/2/2020
+      'Full day- and multiple day events': 'أحداث ليوم كامل أو لعدة أيام',
+      'Link to {{n}} more events on {{date}}': 'رابط إلى {{n}} أحداث أخرى في {{date}}',
+      'Link to 1 more event on {{date}}': 'رابط إلى حدث آخر في {{date}}',
+      CW: 'الأسبوع {{week}}',
+  };
+
+  const arEG = {
+      ...calendarArEG,
+      ...datePickerArEG,
+      ...timePickerArEG,
+  };
+
   const datePickerDeDE = {
       Date: 'Datum',
       'MM/DD/YYYY': 'TT.MM.JJJJ',
       'Next month': 'Nächster Monat',
       'Previous month': 'Vorheriger Monat',
       'Choose Date': 'Datum auswählen',
-      'Select View': 'Ansicht auswählen',
   };
 
   const calendarDeDE = {
@@ -1752,20 +3027,33 @@
       Month: 'Monat',
       Week: 'Woche',
       Day: 'Tag',
-      events: 'Ereignisse',
-      event: 'Ereignis',
+      List: 'Liste',
+      'Select View': 'Ansicht auswählen',
+      '+ {{n}} events': '+ {{n}} Ereignisse',
+      '+ 1 event': '+ 1 Ereignis',
       'No events': 'Keine Ereignisse',
       'Next period': 'Nächster Zeitraum',
       'Previous period': 'Vorheriger Zeitraum',
       to: 'bis', // as in 2/1/2020 to 2/2/2020
-      'Full day- and multiple day events': 'Ganztägige und mehrtägige Ereignisse',
-      'Link to {{n}} more events on {{date}}': 'Link zu {{n}} weiteren Ereignissen am {{date}}',
-      'Link to 1 more event on {{date}}': 'Link zu 1 weiteren Ereignis am {{date}}',
+      'Full day- and multiple day events': 'Ganztägige und mehrtägige Termine',
+      'Link to {{n}} more events on {{date}}': 'Link zu {{n}} weiteren Terminen am {{date}}',
+      'Link to 1 more event on {{date}}': 'Link zu 1 weiterem Termin am {{date}}',
+      CW: 'KW {{week}}',
+  };
+
+  const timePickerDeDE = {
+      Time: 'Uhrzeit',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Abbrechen',
+      OK: 'OK',
+      'Select time': 'Uhrzeit auswählen',
   };
 
   const deDE = {
       ...datePickerDeDE,
       ...calendarDeDE,
+      ...timePickerDeDE,
   };
 
   const datePickerEnUS = {
@@ -1774,7 +3062,6 @@
       'Next month': 'Next month',
       'Previous month': 'Previous month',
       'Choose Date': 'Choose Date',
-      'Select View': 'Select View',
   };
 
   const calendarEnUS = {
@@ -1782,8 +3069,10 @@
       Month: 'Month',
       Week: 'Week',
       Day: 'Day',
-      events: 'events',
-      event: 'event',
+      List: 'List',
+      'Select View': 'Select View',
+      '+ {{n}} events': '+ {{n}} events',
+      '+ 1 event': '+ 1 event',
       'No events': 'No events',
       'Next period': 'Next period',
       'Previous period': 'Previous period',
@@ -1791,11 +3080,22 @@
       'Full day- and multiple day events': 'Full day- and multiple day events',
       'Link to {{n}} more events on {{date}}': 'Link to {{n}} more events on {{date}}',
       'Link to 1 more event on {{date}}': 'Link to 1 more event on {{date}}',
+      CW: 'Week {{week}}',
+  };
+
+  const timePickerEnUS = {
+      Time: 'Time',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Cancel',
+      OK: 'OK',
+      'Select time': 'Select time',
   };
 
   const enUS = {
       ...datePickerEnUS,
       ...calendarEnUS,
+      ...timePickerEnUS,
   };
 
   const datePickerItIT = {
@@ -1804,7 +3104,6 @@
       'Next month': 'Mese successivo',
       'Previous month': 'Mese precedente',
       'Choose Date': 'Scegli la data',
-      'Select View': 'Seleziona la vista',
   };
 
   const calendarItIT = {
@@ -1812,8 +3111,10 @@
       Month: 'Mese',
       Week: 'Settimana',
       Day: 'Giorno',
-      events: 'eventi',
-      event: 'evento',
+      List: 'Lista',
+      'Select View': 'Seleziona la vista',
+      '+ {{n}} events': '+ {{n}} eventi',
+      '+ 1 event': '+ 1 evento',
       'No events': 'Nessun evento',
       'Next period': 'Periodo successivo',
       'Previous period': 'Periodo precedente',
@@ -1821,11 +3122,22 @@
       'Full day- and multiple day events': 'Eventi della giornata e plurigiornalieri',
       'Link to {{n}} more events on {{date}}': 'Link a {{n}} eventi in più il {{date}}',
       'Link to 1 more event on {{date}}': 'Link a 1 evento in più il {{date}}',
+      CW: 'Settimana {{week}}',
+  };
+
+  const timePickerItIT = {
+      Time: 'Ora',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Annulla',
+      OK: 'OK',
+      'Select time': 'Seleziona ora',
   };
 
   const itIT = {
       ...datePickerItIT,
       ...calendarItIT,
+      ...timePickerItIT,
   };
 
   const datePickerEnGB = {
@@ -1834,7 +3146,6 @@
       'Next month': 'Next month',
       'Previous month': 'Previous month',
       'Choose Date': 'Choose Date',
-      'Select View': 'Select View',
   };
 
   const calendarEnGB = {
@@ -1842,8 +3153,10 @@
       Month: 'Month',
       Week: 'Week',
       Day: 'Day',
-      events: 'events',
-      event: 'event',
+      List: 'List',
+      'Select View': 'Select View',
+      '+ {{n}} events': '+ {{n}} events',
+      '+ 1 event': '+ 1 event',
       'No events': 'No events',
       'Next period': 'Next period',
       'Previous period': 'Previous period',
@@ -1851,11 +3164,22 @@
       'Full day- and multiple day events': 'Full day- and multiple day events',
       'Link to {{n}} more events on {{date}}': 'Link to {{n}} more events on {{date}}',
       'Link to 1 more event on {{date}}': 'Link to 1 more event on {{date}}',
+      CW: 'Week {{week}}',
+  };
+
+  const timePickerEnGB = {
+      Time: 'Time',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Cancel',
+      OK: 'OK',
+      'Select time': 'Select time',
   };
 
   const enGB = {
       ...datePickerEnGB,
       ...calendarEnGB,
+      ...timePickerEnGB,
   };
 
   const datePickerSvSE = {
@@ -1864,7 +3188,6 @@
       'Next month': 'Nästa månad',
       'Previous month': 'Föregående månad',
       'Choose Date': 'Välj datum',
-      'Select View': 'Välj vy',
   };
 
   const calendarSvSE = {
@@ -1872,8 +3195,10 @@
       Month: 'Månad',
       Week: 'Vecka',
       Day: 'Dag',
-      events: 'händelser',
-      event: 'händelse',
+      List: 'Lista',
+      'Select View': 'Välj vy',
+      '+ {{n}} events': '+ {{n}} händelser',
+      '+ 1 event': '+ 1 händelse',
       'No events': 'Inga händelser',
       'Next period': 'Nästa period',
       'Previous period': 'Föregående period',
@@ -1881,11 +3206,22 @@
       'Full day- and multiple day events': 'Heldags- och flerdagshändelser',
       'Link to {{n}} more events on {{date}}': 'Länk till {{n}} fler händelser den {{date}}',
       'Link to 1 more event on {{date}}': 'Länk till 1 händelse till den {{date}}',
+      CW: 'Vecka {{week}}',
+  };
+
+  const timePickerSvSE = {
+      Time: 'Tid',
+      AM: 'FM',
+      PM: 'EM',
+      Cancel: 'Avbryt',
+      OK: 'OK',
+      'Select time': 'Välj tid',
   };
 
   const svSE = {
       ...datePickerSvSE,
       ...calendarSvSE,
+      ...timePickerSvSE,
   };
 
   const datePickerZhCN = {
@@ -1894,7 +3230,6 @@
       'Next month': '下个月',
       'Previous month': '上个月',
       'Choose Date': '选择日期',
-      'Select View': '选择视图',
   };
 
   const calendarZhCN = {
@@ -1902,8 +3237,10 @@
       Month: '月',
       Week: '周',
       Day: '日',
-      events: '场活动',
-      event: '活动',
+      List: '列表',
+      'Select View': '选择视图',
+      '+ {{n}} events': '+ {{n}} 场活动',
+      '+ 1 event': '+ 1 活动',
       'No events': '没有活动',
       'Next period': '下一段时间',
       'Previous period': '上一段时间',
@@ -1911,11 +3248,64 @@
       'Full day- and multiple day events': '全天和多天活动',
       'Link to {{n}} more events on {{date}}': '链接到{{date}}上的{{n}}个更多活动',
       'Link to 1 more event on {{date}}': '链接到{{date}}上的1个更多活动',
+      CW: '第{{week}}周',
+  };
+
+  const timePickerZhCN = {
+      Time: '时间',
+      AM: '上午',
+      PM: '下午',
+      Cancel: '取消',
+      OK: '确定',
+      'Select time': '选择时间',
   };
 
   const zhCN = {
       ...datePickerZhCN,
       ...calendarZhCN,
+      ...timePickerZhCN,
+  };
+
+  const datePickerZhTW = {
+      Date: '日期',
+      'MM/DD/YYYY': '年/月/日',
+      'Next month': '下個月',
+      'Previous month': '上個月',
+      'Choose Date': '選擇日期',
+  };
+
+  const calendarZhTW = {
+      Today: '今天',
+      Month: '月',
+      Week: '周',
+      Day: '日',
+      List: '列表',
+      'Select View': '選擇檢視模式',
+      '+ {{n}} events': '+ {{n}} 場活動',
+      '+ 1 event': '+ 1 活動',
+      'No events': '沒有活動',
+      'Next period': '下一段時間',
+      'Previous period': '上一段時間',
+      to: '到', // as in 2/1/2020 to 2/2/2020
+      'Full day- and multiple day events': '全天和多天活動',
+      'Link to {{n}} more events on {{date}}': '連接到{{date}}上的{{n}}個更多活動',
+      'Link to 1 more event on {{date}}': '連接到{{date}}上的1個更多活動',
+      CW: '第{{week}}周',
+  };
+
+  const timePickerZhTW = {
+      Time: '時間',
+      AM: '上午',
+      PM: '下午',
+      Cancel: '取消',
+      OK: '確定',
+      'Select time': '選擇時間',
+  };
+
+  const zhTW = {
+      ...datePickerZhTW,
+      ...calendarZhTW,
+      ...timePickerZhTW,
   };
 
   const datePickerJaJP = {
@@ -1924,7 +3314,6 @@
       'Next month': '次の月',
       'Previous month': '前の月',
       'Choose Date': '日付を選択',
-      'Select View': 'ビューを選択',
   };
 
   const calendarJaJP = {
@@ -1932,8 +3321,10 @@
       Month: '月',
       Week: '週',
       Day: '日',
-      events: 'イベント',
-      event: 'イベント',
+      List: 'リスト',
+      'Select View': 'ビューを選択',
+      '+ {{n}} events': '+ {{n}} イベント',
+      '+ 1 event': '+ 1 イベント',
       'No events': 'イベントなし',
       'Next period': '次の期間',
       'Previous period': '前の期間',
@@ -1941,11 +3332,22 @@
       'Full day- and multiple day events': '終日および複数日イベント',
       'Link to {{n}} more events on {{date}}': '{{date}} に{{n}}件のイベントへのリンク',
       'Link to 1 more event on {{date}}': '{{date}} に1件のイベントへのリンク',
+      CW: '週 {{week}}',
+  };
+
+  const timePickerJaJP = {
+      Time: '時間',
+      AM: '午前',
+      PM: '午後',
+      Cancel: 'キャンセル',
+      OK: 'OK',
+      'Select time': '時間を選択',
   };
 
   const jaJP = {
       ...datePickerJaJP,
       ...calendarJaJP,
+      ...timePickerJaJP,
   };
 
   const datePickerRuRU = {
@@ -1954,7 +3356,6 @@
       'Next month': 'Следующий месяц',
       'Previous month': 'Прошлый месяц',
       'Choose Date': 'Выберите дату',
-      'Select View': 'Выберите вид',
   };
 
   const calendarRuRU = {
@@ -1962,8 +3363,10 @@
       Month: 'Месяц',
       Week: 'Неделя',
       Day: 'День',
-      events: 'события',
-      event: 'событие',
+      List: 'Список',
+      'Select View': 'Выберите вид',
+      '+ {{n}} events': '+ {{n}} события',
+      '+ 1 event': '+ 1 событие',
       'No events': 'Нет событий',
       'Next period': 'Следующий период',
       'Previous period': 'Прошлый период',
@@ -1971,11 +3374,22 @@
       'Full day- and multiple day events': 'События на целый день и несколько дней подряд',
       'Link to {{n}} more events on {{date}}': 'Ссылка на {{n}} дополнительных событий на {{date}}',
       'Link to 1 more event on {{date}}': 'Ссылка на 1 дополнительное событие на {{date}}',
+      CW: 'Неделя {{week}}',
+  };
+
+  const timePickerRuRU = {
+      Time: 'Время',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Отмена',
+      OK: 'ОК',
+      'Select time': 'Выберите время',
   };
 
   const ruRU = {
       ...datePickerRuRU,
       ...calendarRuRU,
+      ...timePickerRuRU,
   };
 
   const datePickerKoKR = {
@@ -1984,7 +3398,6 @@
       'Next month': '다음 달',
       'Previous month': '이전 달',
       'Choose Date': '날짜 선택',
-      'Select View': '보기 선택',
   };
 
   const calendarKoKR = {
@@ -1992,8 +3405,10 @@
       Month: '월',
       Week: '주',
       Day: '일',
-      events: '일정들',
-      event: '일정',
+      List: '목록',
+      'Select View': '보기 선택',
+      '+ {{n}} events': '+ {{n}} 일정들',
+      '+ 1 event': '+ 1 일정',
       'No events': '일정 없음',
       'Next period': '다음',
       'Previous period': '이전',
@@ -2001,11 +3416,22 @@
       'Full day- and multiple day events': '종일 및 복수일 일정',
       'Link to {{n}} more events on {{date}}': '{{date}}에 {{n}}개 이상의 이벤트로 이동',
       'Link to 1 more event on {{date}}': '{{date}}에 1개 이상의 이벤트로 이동',
+      CW: '{{week}}주',
+  };
+
+  const timePickerKoKR = {
+      Time: '시간',
+      AM: '오전',
+      PM: '오후',
+      Cancel: '취소',
+      OK: '확인',
+      'Select time': '시간 선택',
   };
 
   const koKR = {
       ...datePickerKoKR,
       ...calendarKoKR,
+      ...timePickerKoKR,
   };
 
   const datePickerFrFR = {
@@ -2014,7 +3440,6 @@
       'Next month': 'Mois suivant',
       'Previous month': 'Mois précédent',
       'Choose Date': 'Choisir une date',
-      'Select View': 'Choisir la vue',
   };
 
   const calendarFrFR = {
@@ -2022,20 +3447,33 @@
       Month: 'Mois',
       Week: 'Semaine',
       Day: 'Jour',
-      events: 'événements',
-      event: 'événement',
+      List: 'Liste',
+      'Select View': 'Sélectionner la vue',
+      '+ {{n}} events': '+ {{n}} événements',
+      '+ 1 event': '+ 1 événement',
       'No events': 'Aucun événement',
       'Next period': 'Période suivante',
       'Previous period': 'Période précédente',
-      to: 'à', // as in 2/1/2020 to 2/2/2020
-      'Full day- and multiple day events': "Événements d'une ou plusieurs journées",
-      'Link to {{n}} more events on {{date}}': 'Lien vers {{n}} autres événements le {{date}}',
-      'Link to 1 more event on {{date}}': 'Lien vers 1 autre événement le {{date}}',
+      to: 'au', // as in 2/1/2020 to 2/2/2020
+      'Full day- and multiple day events': 'Événements sur une journée ou plusieurs jours',
+      'Link to {{n}} more events on {{date}}': 'Lien vers {{n}} événements supplémentaires le {{date}}',
+      'Link to 1 more event on {{date}}': 'Lien vers 1 événement supplémentaire le {{date}}',
+      CW: 'S{{week}}',
+  };
+
+  const timePickerFrFR = {
+      Time: 'Heure',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Annuler',
+      OK: 'OK',
+      'Select time': "Sélectionner l'heure",
   };
 
   const frFR = {
       ...datePickerFrFR,
       ...calendarFrFR,
+      ...timePickerFrFR,
   };
 
   const datePickerDaDK = {
@@ -2044,7 +3482,6 @@
       'Next month': 'Næste måned',
       'Previous month': 'Foregående måned',
       'Choose Date': 'Vælg dato',
-      'Select View': 'Vælg visning',
   };
 
   const calendarDaDK = {
@@ -2052,8 +3489,10 @@
       Month: 'Måned',
       Week: 'Uge',
       Day: 'Dag',
-      events: 'begivenheder',
-      event: 'begivenhed',
+      List: 'Liste',
+      'Select View': 'Vælg visning',
+      '+ {{n}} events': '+ {{n}} begivenheder',
+      '+ 1 event': '+ 1 begivenhed',
       'No events': 'Ingen begivenheder',
       'Next period': 'Næste periode',
       'Previous period': 'Forgående periode',
@@ -2061,11 +3500,22 @@
       'Full day- and multiple day events': 'Heldagsbegivenheder og flerdagsbegivenheder',
       'Link to {{n}} more events on {{date}}': 'Link til {{n}} flere begivenheder den {{date}}',
       'Link to 1 more event on {{date}}': 'Link til 1 mere begivenhed den {{date}}',
+      CW: 'Uge {{week}}',
+  };
+
+  const timePickerDaDK = {
+      Time: 'Tid',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Annuller',
+      OK: 'OK',
+      'Select time': 'Vælg tid',
   };
 
   const daDK = {
       ...datePickerDaDK,
       ...calendarDaDK,
+      ...timePickerDaDK,
   };
 
   const datePickerPlPL = {
@@ -2074,7 +3524,6 @@
       'Next month': 'Następny miesiąc',
       'Previous month': 'Poprzedni miesiąc',
       'Choose Date': 'Wybiewrz datę',
-      'Select View': 'Wybierz widok',
   };
 
   const calendarPlPL = {
@@ -2082,8 +3531,10 @@
       Month: 'Miesiąc',
       Week: 'Tydzień',
       Day: 'Dzień',
-      events: 'wydarzenia',
-      event: 'wydarzenie',
+      List: 'Lista',
+      'Select View': 'Wybierz widok',
+      '+ {{n}} events': '+ {{n}} wydarzenia',
+      '+ 1 event': '+ 1 wydarzenie',
       'No events': 'Brak wydarzeń',
       'Next period': 'Następny okres',
       'Previous period': 'Poprzedni okres',
@@ -2091,11 +3542,22 @@
       'Full day- and multiple day events': 'Wydarzenia całodniowe i wielodniowe',
       'Link to {{n}} more events on {{date}}': 'Link do {{n}} kolejnych wydarzeń w dniu {{date}}',
       'Link to 1 more event on {{date}}': 'Link do 1 kolejnego wydarzenia w dniu {{date}}',
+      CW: 'Tydzień {{week}}',
+  };
+
+  const timePickerPlPL = {
+      Time: 'Godzina',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Anuluj',
+      OK: 'OK',
+      'Select time': 'Wybierz godzinę',
   };
 
   const plPL = {
       ...datePickerPlPL,
       ...calendarPlPL,
+      ...timePickerPlPL,
   };
 
   const datePickerEsES = {
@@ -2104,7 +3566,6 @@
       'Next month': 'Siguiente mes',
       'Previous month': 'Mes anterior',
       'Choose Date': 'Seleccione una fecha',
-      'Select View': 'Seleccione una vista',
   };
 
   const calendarEsES = {
@@ -2112,20 +3573,33 @@
       Month: 'Mes',
       Week: 'Semana',
       Day: 'Día',
-      events: 'eventos',
-      event: 'evento',
-      'No events': 'Sin eventos',
+      List: 'Lista',
+      'Select View': 'Seleccionar vista',
+      '+ {{n}} events': '+ {{n}} eventos',
+      '+ 1 event': '+ 1 evento',
+      'No events': 'No hay eventos',
       'Next period': 'Siguiente período',
       'Previous period': 'Período anterior',
       to: 'a', // as in 2/1/2020 to 2/2/2020
       'Full day- and multiple day events': 'Día completo y eventos de múltiples días',
       'Link to {{n}} more events on {{date}}': 'Enlace a {{n}} eventos más el {{date}}',
       'Link to 1 more event on {{date}}': 'Enlace a 1 evento más el {{date}}',
+      CW: 'Semana {{week}}',
+  };
+
+  const timePickerEsES = {
+      Time: 'Hora',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Cancelar',
+      OK: 'Aceptar',
+      'Select time': 'Seleccionar hora',
   };
 
   const esES = {
       ...datePickerEsES,
       ...calendarEsES,
+      ...timePickerEsES,
   };
 
   const calendarNlNL = {
@@ -2133,8 +3607,10 @@
       Month: 'Maand',
       Week: 'Week',
       Day: 'Dag',
-      events: 'gebeurtenissen',
-      event: 'gebeurtenis',
+      List: 'Lijst',
+      'Select View': 'Kies weergave',
+      '+ {{n}} events': '+ {{n}} gebeurtenissen',
+      '+ 1 event': '+ 1 gebeurtenis',
       'No events': 'Geen gebeurtenissen',
       'Next period': 'Volgende periode',
       'Previous period': 'Vorige periode',
@@ -2142,20 +3618,30 @@
       'Full day- and multiple day events': 'Evenementen van een hele dag en meerdere dagen',
       'Link to {{n}} more events on {{date}}': 'Link naar {{n}} meer evenementen op {{date}}',
       'Link to 1 more event on {{date}}': 'Link naar 1 meer evenement op {{date}}',
+      CW: 'Week {{week}}',
   };
 
   const datePickerNlNL = {
       Date: 'Datum',
       'MM/DD/YYYY': 'DD-MM-JJJJ',
-      'Next month': 'Vorige maand',
-      'Previous month': 'Volgende maand',
-      'Choose Date': 'Datum kiezen',
-      'Select View': 'Weergave kiezen',
+      'Next month': 'Volgende maand',
+      'Previous month': 'Vorige maand',
+      'Choose Date': 'Kies datum',
+  };
+
+  const timePickerNlNL = {
+      Time: 'Tijd',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Annuleren',
+      OK: 'OK',
+      'Select time': 'Selecteer tijd',
   };
 
   const nlNL = {
       ...datePickerNlNL,
       ...calendarNlNL,
+      ...timePickerNlNL,
   };
 
   const datePickerPtBR = {
@@ -2164,7 +3650,6 @@
       'Next month': 'Mês seguinte',
       'Previous month': 'Mês anterior',
       'Choose Date': 'Escolha uma data',
-      'Select View': 'Selecione uma visualização',
   };
 
   const calendarPtBR = {
@@ -2172,8 +3657,10 @@
       Month: 'Mês',
       Week: 'Semana',
       Day: 'Dia',
-      events: 'eventos',
-      event: 'evento',
+      List: 'Lista',
+      'Select View': 'Selecione uma visualização',
+      '+ {{n}} events': '+ {{n}} eventos',
+      '+ 1 event': '+ 1 evento',
       'No events': 'Sem eventos',
       'Next period': 'Período seguinte',
       'Previous period': 'Período anterior',
@@ -2181,11 +3668,22 @@
       'Full day- and multiple day events': 'Dia inteiro e eventos de vários dias',
       'Link to {{n}} more events on {{date}}': 'Link para mais {{n}} eventos em {{date}}',
       'Link to 1 more event on {{date}}': 'Link para mais 1 evento em {{date}}',
+      CW: 'Semana {{week}}',
+  };
+
+  const timePickerPtBR = {
+      Time: 'Hora',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Cancelar',
+      OK: 'OK',
+      'Select time': 'Selecionar hora',
   };
 
   const ptBR = {
       ...datePickerPtBR,
       ...calendarPtBR,
+      ...timePickerPtBR,
   };
 
   const datePickerSkSK = {
@@ -2194,7 +3692,6 @@
       'Next month': 'Ďalší mesiac',
       'Previous month': 'Predchádzajúci mesiac',
       'Choose Date': 'Vyberte dátum',
-      'Select View': 'Vyberte zobrazenie',
   };
 
   const calendarSkSK = {
@@ -2202,8 +3699,10 @@
       Month: 'Mesiac',
       Week: 'Týždeň',
       Day: 'Deň',
-      events: 'udalosti',
-      event: 'udalosť',
+      List: 'Zoznam',
+      'Select View': 'Vyberte zobrazenie',
+      '+ {{n}} events': '+ {{n}} udalosti',
+      '+ 1 event': '+ 1 udalosť',
       'No events': 'Žiadne udalosti',
       'Next period': 'Ďalšie obdobie',
       'Previous period': 'Predchádzajúce obdobie',
@@ -2211,11 +3710,22 @@
       'Full day- and multiple day events': 'Celodenné a viacdňové udalosti',
       'Link to {{n}} more events on {{date}}': 'Odkaz na {{n}} ďalších udalostí dňa {{date}}',
       'Link to 1 more event on {{date}}': 'Odkaz na 1 ďalšiu udalosť dňa {{date}}',
+      CW: '{{week}}. týždeň',
+  };
+
+  const timePickerSkSK = {
+      Time: 'Čas',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Zrušiť',
+      OK: 'OK',
+      'Select time': 'Vybrať čas',
   };
 
   const skSK = {
       ...datePickerSkSK,
       ...calendarSkSK,
+      ...timePickerSkSK,
   };
 
   const datePickerMkMK = {
@@ -2224,7 +3734,6 @@
       'Next month': 'Следен месец',
       'Previous month': 'Претходен месец',
       'Choose Date': 'Избери Датум',
-      'Select View': 'Избери Преглед',
   };
 
   const calendarMkMK = {
@@ -2232,8 +3741,10 @@
       Month: 'Месец',
       Week: 'Недела',
       Day: 'Ден',
-      events: 'настани',
-      event: 'настан',
+      List: 'Листа',
+      'Select View': 'Избери Преглед',
+      '+ {{n}} events': '+ {{n}} настани',
+      '+ 1 event': '+ 1 настан',
       'No events': 'Нема настани',
       'Next period': 'Следен период',
       'Previous period': 'Претходен период',
@@ -2241,11 +3752,22 @@
       'Full day- and multiple day events': 'Целодневни и повеќедневни настани',
       'Link to {{n}} more events on {{date}}': 'Линк до {{n}} повеќе настани на {{date}}',
       'Link to 1 more event on {{date}}': 'Линк до 1 повеќе настан на {{date}}',
+      CW: 'Недела {{week}}',
+  };
+
+  const timePickerMkMK = {
+      Time: 'Време',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Откажи',
+      OK: 'У реду',
+      'Select time': 'Избери време',
   };
 
   const mkMK = {
       ...datePickerMkMK,
       ...calendarMkMK,
+      ...timePickerMkMK,
   };
 
   const datePickerTrTR = {
@@ -2254,7 +3776,6 @@
       'Next month': 'Sonraki ay',
       'Previous month': 'Önceki ay',
       'Choose Date': 'Tarih Seç',
-      'Select View': 'Görünüm Seç',
   };
 
   const calendarTrTR = {
@@ -2262,8 +3783,10 @@
       Month: 'Aylık',
       Week: 'Haftalık',
       Day: 'Günlük',
-      events: 'etkinlikler',
-      event: 'etkinlik',
+      List: 'Liste',
+      'Select View': 'Görünüm Seç',
+      '+ {{n}} events': '+ {{n}} etkinlikler',
+      '+ 1 event': '+ 1 etkinlik',
       'No events': 'Etkinlik yok',
       'Next period': 'Sonraki dönem',
       'Previous period': 'Önceki dönem',
@@ -2271,11 +3794,22 @@
       'Full day- and multiple day events': 'Tüm gün ve çoklu gün etkinlikleri',
       'Link to {{n}} more events on {{date}}': '{{date}} tarihinde {{n}} etkinliğe bağlantı',
       'Link to 1 more event on {{date}}': '{{date}} tarihinde 1 etkinliğe bağlantı',
+      CW: '{{week}}. Hafta',
+  };
+
+  const timePickerTrTR = {
+      Time: 'Zaman',
+      AM: 'ÖÖ',
+      PM: 'ÖS',
+      Cancel: 'İptal',
+      OK: 'Tamam',
+      'Select time': 'Zamanı seç',
   };
 
   const trTR = {
       ...datePickerTrTR,
       ...calendarTrTR,
+      ...timePickerTrTR,
   };
 
   const datePickerKyKG = {
@@ -2284,7 +3818,6 @@
       'Next month': 'Кийинки ай',
       'Previous month': 'Өткөн ай',
       'Choose Date': 'Күндү тандаңыз',
-      'Select View': 'Көрүнүштү тандаңыз',
   };
 
   const calendarKyKG = {
@@ -2292,8 +3825,10 @@
       Month: 'Ай',
       Week: 'Апта',
       Day: 'Күн',
-      events: 'Окуялар',
-      event: 'Окуя',
+      List: 'Тизме',
+      'Select View': 'Көрүнүштү тандаңыз',
+      '+ {{n}} events': '+ {{n}} Окуялар',
+      '+ 1 event': '+ 1 Окуя',
       'No events': 'Окуя жок',
       'Next period': 'Кийинки мезгил',
       'Previous period': 'Өткөн мезгил',
@@ -2301,11 +3836,22 @@
       'Full day- and multiple day events': 'Күн бою жана бир нече күн катары менен болгон окуялар',
       'Link to {{n}} more events on {{date}}': '{{date}} күнүндө {{n}} окуяга байланыш',
       'Link to 1 more event on {{date}}': '{{date}} күнүндө 1 окуяга байланыш',
+      CW: 'Апта {{week}}',
+  };
+
+  const timePickerKyKG = {
+      Time: 'Убакты',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Болбой',
+      OK: 'Ооба',
+      'Select time': 'Убакты тандаңыз',
   };
 
   const kyKG = {
       ...datePickerKyKG,
       ...calendarKyKG,
+      ...timePickerKyKG,
   };
 
   const datePickerIdID = {
@@ -2314,7 +3860,6 @@
       'Next month': 'Bulan depan',
       'Previous month': 'Bulan sebelumnya',
       'Choose Date': 'Pilih tanggal',
-      'Select View': 'Pilih tampilan',
   };
 
   const calendarIdID = {
@@ -2322,8 +3867,10 @@
       Month: 'Bulan',
       Week: 'Minggu',
       Day: 'Hari',
-      events: 'Acara',
-      event: 'Acara',
+      List: 'Daftar',
+      'Select View': 'Pilih tampilan',
+      '+ {{n}} events': '+ {{n}} Acara',
+      '+ 1 event': '+ 1 Acara',
       'No events': 'Tidak ada acara',
       'Next period': 'Periode selanjutnya',
       'Previous period': 'Periode sebelumnya',
@@ -2331,11 +3878,22 @@
       'Full day- and multiple day events': 'Sepanjang hari dan acara beberapa hari ',
       'Link to {{n}} more events on {{date}}': 'Tautan ke {{n}} acara lainnya pada {{date}}',
       'Link to 1 more event on {{date}}': 'Tautan ke 1 acara lainnya pada {{date}}',
+      CW: 'Minggu {{week}}',
+  };
+
+  const timePickerIdID = {
+      Time: 'Waktu',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Batalkan',
+      OK: 'OK',
+      'Select time': 'Pilih waktu',
   };
 
   const idID = {
       ...datePickerIdID,
       ...calendarIdID,
+      ...timePickerIdID,
   };
 
   const datePickerCsCZ = {
@@ -2344,7 +3902,6 @@
       'Next month': 'Další měsíc',
       'Previous month': 'Předchozí měsíc',
       'Choose Date': 'Vyberte datum',
-      'Select View': 'Vyberte zobrazení',
   };
 
   const calendarCsCZ = {
@@ -2352,8 +3909,10 @@
       Month: 'Měsíc',
       Week: 'Týden',
       Day: 'Den',
-      events: 'události',
-      event: 'událost',
+      List: 'Seznam',
+      'Select View': 'Vyberte zobrazení',
+      '+ {{n}} events': '+ {{n}} události',
+      '+ 1 event': '+ 1 událost',
       'No events': 'Žádné události',
       'Next period': 'Příští období',
       'Previous period': 'Předchozí období',
@@ -2361,11 +3920,22 @@
       'Full day- and multiple day events': 'Celodenní a vícedenní události',
       'Link to {{n}} more events on {{date}}': 'Odkaz na {{n}} dalších událostí dne {{date}}',
       'Link to 1 more event on {{date}}': 'Odkaz na 1 další událost dne {{date}}',
+      CW: 'Týden {{week}}',
+  };
+
+  const timePickerCsCZ = {
+      Time: 'Čas',
+      AM: 'Dopoledne',
+      PM: 'Odpoledne',
+      Cancel: 'Zrušit',
+      OK: 'OK',
+      'Select time': 'Vyberte čas',
   };
 
   const csCZ = {
       ...datePickerCsCZ,
       ...calendarCsCZ,
+      ...timePickerCsCZ,
   };
 
   const datePickerEtEE = {
@@ -2374,7 +3944,6 @@
       'Next month': 'Järgmine kuu',
       'Previous month': 'Eelmine kuu',
       'Choose Date': 'Vali kuupäev',
-      'Select View': 'Vali vaade',
   };
 
   const calendarEtEE = {
@@ -2382,8 +3951,10 @@
       Month: 'Kuu',
       Week: 'Nädal',
       Day: 'Päev',
-      events: 'sündmused',
-      event: 'sündmus',
+      List: 'Nimekiri',
+      'Select View': 'Vali vaade',
+      '+ {{n}} events': '+ {{n}} sündmused',
+      '+ 1 event': '+ 1 sündmus',
       'No events': 'Pole sündmusi',
       'Next period': 'Järgmine periood',
       'Previous period': 'Eelmine periood',
@@ -2391,11 +3962,22 @@
       'Full day- and multiple day events': 'Täispäeva- ja mitmepäevasündmused',
       'Link to {{n}} more events on {{date}}': 'Link {{n}} rohkematele sündmustele kuupäeval {{date}}',
       'Link to 1 more event on {{date}}': 'Link ühele lisasündmusele kuupäeval {{date}}',
+      CW: 'Nädala number {{week}}',
+  };
+
+  const timePickerEtEE = {
+      Time: 'Aeg',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Loobu',
+      OK: 'OK',
+      'Select time': 'Vali aeg',
   };
 
   const etEE = {
       ...datePickerEtEE,
       ...calendarEtEE,
+      ...timePickerEtEE,
   };
 
   const datePickerUkUA = {
@@ -2404,7 +3986,6 @@
       'Next month': 'Наступний місяць',
       'Previous month': 'Минулий місяць',
       'Choose Date': 'Виберіть дату',
-      'Select View': 'Виберіть вигляд',
   };
 
   const calendarUkUA = {
@@ -2412,8 +3993,10 @@
       Month: 'Місяць',
       Week: 'Тиждень',
       Day: 'День',
-      events: 'події',
-      event: 'подія',
+      List: 'Список',
+      'Select View': 'Виберіть вигляд',
+      '+ {{n}} events': '+ {{n}} події',
+      '+ 1 event': '+ 1 подія',
       'No events': 'Немає подій',
       'Next period': 'Наступний період',
       'Previous period': 'Минулий період',
@@ -2421,11 +4004,400 @@
       'Full day- and multiple day events': 'Події на цілий день і кілька днів поспіль',
       'Link to {{n}} more events on {{date}}': 'Посилання на {{n}} додаткові події на {{date}}',
       'Link to 1 more event on {{date}}': 'Посилання на 1 додаткову подію на {{date}}',
+      CW: 'Тиждень {{week}}',
+  };
+
+  const timePickerUkUA = {
+      Time: 'Час',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Скасувати',
+      OK: 'Гаразд',
+      'Select time': 'Виберіть час',
   };
 
   const ukUA = {
       ...datePickerUkUA,
       ...calendarUkUA,
+      ...timePickerUkUA,
+  };
+
+  const datePickerSrLatnRS = {
+      Date: 'Datum',
+      'MM/DD/YYYY': 'DD/MM/YYYY',
+      'Next month': 'Sledeći mesec',
+      'Previous month': 'Prethodni mesec',
+      'Choose Date': 'Izaberite datum',
+  };
+
+  const calendarSrLatnRS = {
+      Today: 'Danas',
+      Month: 'Mesec',
+      Week: 'Nedelja',
+      Day: 'Dan',
+      List: 'Lista',
+      'Select View': 'Odaberite pregled',
+      '+ {{n}} events': '+ {{n}} Događaji',
+      '+ 1 event': '+ 1 Događaj',
+      'No events': 'Nema događaja',
+      'Next period': 'Naredni period',
+      'Previous period': 'Prethodni period',
+      to: 'do', // as in 2/1/2020 to 2/2/2020
+      'Full day- and multiple day events': 'Celodnevni i višednevni događaji',
+      'Link to {{n}} more events on {{date}}': 'Link do još {{n}} događaja na {{date}}',
+      'Link to 1 more event on {{date}}': 'Link do jednog događaja na {{date}}',
+      CW: 'Nedelja {{week}}',
+  };
+
+  const timePickerSrLatnRS = {
+      Time: 'Vrijeme',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Otkaži',
+      OK: 'U redu',
+      'Select time': 'Odaberi vrijeme',
+  };
+
+  const srLatnRS = {
+      ...datePickerSrLatnRS,
+      ...calendarSrLatnRS,
+      ...timePickerSrLatnRS,
+  };
+
+  const datePickerCaES = {
+      Date: 'Data',
+      'MM/DD/YYYY': 'DD/MM/YYYY',
+      'Next month': 'Següent mes',
+      'Previous month': 'Mes anterior',
+      'Choose Date': 'Selecciona una data',
+  };
+
+  const calendarCaES = {
+      Today: 'Avui',
+      Month: 'Mes',
+      Week: 'Setmana',
+      Day: 'Dia',
+      List: 'Llista',
+      'Select View': 'Selecciona una vista',
+      '+ {{n}} events': '+ {{n}} Esdeveniments',
+      '+ 1 event': '+ 1 Esdeveniment',
+      'No events': 'Sense esdeveniments',
+      'Next period': 'Següent període',
+      'Previous period': 'Període anterior',
+      to: 'a', // as in 2/1/2020 to 2/2/2020
+      'Full day- and multiple day events': 'Esdeveniments de dia complet i de múltiples dies',
+      'Link to {{n}} more events on {{date}}': 'Enllaç a {{n}} esdeveniments més el {{date}}',
+      'Link to 1 more event on {{date}}': 'Enllaç a 1 esdeveniment més el {{date}}',
+      CW: 'Setmana {{week}}',
+  };
+
+  const timePickerCaES = {
+      Time: 'Hora',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Cancel·lar',
+      OK: 'Acceptar',
+      'Select time': 'Selecciona una hora',
+  };
+
+  const caES = {
+      ...datePickerCaES,
+      ...calendarCaES,
+      ...timePickerCaES,
+  };
+
+  const datePickerSrRS = {
+      Date: 'Датум',
+      'MM/DD/YYYY': 'DD/MM/YYYY',
+      'Next month': 'Следећи месец',
+      'Previous month': 'Претходни месец',
+      'Choose Date': 'Изаберите Датум',
+  };
+
+  const calendarSrRS = {
+      Today: 'Данас',
+      Month: 'Месец',
+      Week: 'Недеља',
+      Day: 'Дан',
+      List: 'Листа',
+      'Select View': 'Изаберите преглед',
+      '+ {{n}} events': '+ {{n}} Догађаји',
+      '+ 1 event': '+ 1 Догађај',
+      'No events': 'Нема догађаја',
+      'Next period': 'Следећи период',
+      'Previous period': 'Претходни период',
+      to: 'да', // as in 2/1/2020 to 2/2/2020
+      'Full day- and multiple day events': 'Целодневни и вишедневни догађаји',
+      'Link to {{n}} more events on {{date}}': 'Линк до још {{n}} догађаја на {{date}}',
+      'Link to 1 more event on {{date}}': 'Линк до још 1 догађаја {{date}}',
+      CW: 'Недеља {{week}}',
+  };
+
+  const timePickerSrRS = {
+      Time: 'Време',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Откажи',
+      OK: 'У реду',
+      'Select time': 'Изабери време',
+  };
+
+  const srRS = {
+      ...datePickerSrRS,
+      ...calendarSrRS,
+      ...timePickerSrRS,
+  };
+
+  const datePickerLtLT = {
+      Date: 'Data',
+      'MM/DD/YYYY': 'MMMM-MM-DD',
+      'Next month': 'Kitas mėnuo',
+      'Previous month': 'Ankstesnis mėnuo',
+      'Choose Date': 'Pasirinkite datą',
+  };
+
+  const calendarLtLT = {
+      Today: 'Šiandien',
+      Month: 'Mėnuo',
+      Week: 'Savaitė',
+      Day: 'Diena',
+      List: 'Sąrašas',
+      'Select View': 'Pasirinkite vaizdą',
+      '+ {{n}} events': '+ {{n}} įvykiai',
+      '+ 1 event': '+ 1 įvykis',
+      'No events': 'Įvykių nėra',
+      'Next period': 'Kitas laikotarpis',
+      'Previous period': 'Ankstesnis laikotarpis',
+      to: 'iki', // as in 2/1/2020 to 2/2/2020
+      'Full day- and multiple day events': 'Visos dienos ir kelių dienų įvykiai',
+      'Link to {{n}} more events on {{date}}': 'Nuoroda į dar {{n}} įvykius {{date}}',
+      'Link to 1 more event on {{date}}': 'Nuoroda į dar 1 vieną įvykį {{date}}',
+      CW: '{{week}} savaitė',
+  };
+
+  const timePickerLtLT = {
+      Time: 'Laikas',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Atšaukti',
+      OK: 'Gerai',
+      'Select time': 'Pasirinkite laiką',
+  };
+
+  const ltLT = {
+      ...datePickerLtLT,
+      ...calendarLtLT,
+      ...timePickerLtLT,
+  };
+
+  const datePickerHrHR = {
+      Date: 'Datum',
+      'MM/DD/YYYY': 'DD/MM/YYYY',
+      'Next month': 'Sljedeći mjesec',
+      'Previous month': 'Prethodni mjesec',
+      'Choose Date': 'Izaberite datum',
+  };
+
+  const calendarHrHR = {
+      Today: 'Danas',
+      Month: 'Mjesec',
+      Week: 'Nedjelja',
+      Day: 'Dan',
+      List: 'Lista',
+      'Select View': 'Odaberite pregled',
+      '+ {{n}} events': '+ {{n}} Događaji',
+      '+ 1 event': '+ 1 Događaj',
+      'No events': 'Nema događaja',
+      'Next period': 'Sljedeći period',
+      'Previous period': 'Prethodni period',
+      to: 'do', // as in 2/1/2020 to 2/2/2020
+      'Full day- and multiple day events': 'Cjelodnevni i višednevni događaji',
+      'Link to {{n}} more events on {{date}}': 'Link do još {{n}} događaja na {{date}}',
+      'Link to 1 more event on {{date}}': 'Link do još jednog događaja na {{date}}',
+      CW: '{{week}}. tjedan',
+  };
+
+  const timePickerHrHR = {
+      Time: 'Vrijeme',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Otkaži',
+      OK: 'U redu',
+      'Select time': 'Odaberi vrijeme',
+  };
+
+  const hrHR = {
+      ...datePickerHrHR,
+      ...calendarHrHR,
+      ...timePickerHrHR,
+  };
+
+  const datePickerSlSI = {
+      Date: 'Datum',
+      'MM/DD/YYYY': 'MM.DD.YYYY',
+      'Next month': 'Naslednji mesec',
+      'Previous month': 'Prejšnji mesec',
+      'Choose Date': 'Izberi datum',
+  };
+
+  const calendarSlSI = {
+      Today: 'Danes',
+      Month: 'Mesec',
+      Week: 'Teden',
+      Day: 'Dan',
+      List: 'Seznam',
+      'Select View': 'Izberi pogled',
+      '+ {{n}} events': '+ {{n}} dogodki',
+      '+ 1 event': '+ 1 dogodek',
+      'No events': 'Ni dogodkov',
+      'Next period': 'Naslednji dogodek',
+      'Previous period': 'Prejšnji dogodek',
+      to: 'do', // as in 2/1/2020 to 2/2/2020
+      'Full day- and multiple day events': 'Celodnevni in večdnevni dogodki',
+      'Link to {{n}} more events on {{date}}': 'Povezava do {{n}} drugih dogodkov dne {{date}}',
+      'Link to 1 more event on {{date}}': 'Povezava do še enega dogodka dne {{date}}',
+      CW: 'Teden {{week}}',
+  };
+
+  const timePickerSlSI = {
+      Time: 'Čas',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Prekliči',
+      OK: 'V redu',
+      'Select time': 'Izberite čas',
+  };
+
+  const slSI = {
+      ...datePickerSlSI,
+      ...calendarSlSI,
+      ...timePickerSlSI,
+  };
+
+  const datePickerFiFI = {
+      Date: 'Päivämäärä',
+      'MM/DD/YYYY': 'VVVV-KK-PP',
+      'Next month': 'Seuraava kuukausi',
+      'Previous month': 'Edellinen kuukausi',
+      'Choose Date': 'Valitse päivämäärä',
+  };
+
+  const calendarFiFI = {
+      Today: 'Tänään',
+      Month: 'Kuukausi',
+      Week: 'Viikko',
+      Day: 'Päivä',
+      List: 'Lista',
+      'Select View': 'Valitse näkymä',
+      '+ {{n}} events': '+ {{n}} tapahtumaa',
+      '+ 1 event': '+ 1 tapahtuma',
+      'No events': 'Ei tapahtumia',
+      'Next period': 'Seuraava ajanjakso',
+      'Previous period': 'Edellinen ajanjakso',
+      to: '-', // as in 2/1/2020 to 2/2/2020
+      'Full day- and multiple day events': 'Koko ja usean päivän tapahtumat',
+      'Link to {{n}} more events on {{date}}': 'Linkki {{n}} lisätapahtumaan päivämäärällä {{date}}',
+      'Link to 1 more event on {{date}}': 'Linkki 1 lisätapahtumaan päivämäärällä {{date}}',
+      CW: 'Viikko {{week}}',
+  };
+
+  const timePickerFiFI = {
+      Time: 'Aika',
+      AM: 'ap.',
+      PM: 'ip.',
+      Cancel: 'Peruuta',
+      OK: 'OK',
+      'Select time': 'Valitse aika',
+  };
+
+  const fiFI = {
+      ...datePickerFiFI,
+      ...calendarFiFI,
+      ...timePickerFiFI,
+  };
+
+  const datePickerRoRO = {
+      Date: 'Data',
+      'MM/DD/YYYY': 'LL/ZZ/AAAA',
+      'Next month': 'Luna următoare',
+      'Previous month': 'Luna anterioară',
+      'Choose Date': 'Alege data',
+  };
+
+  const calendarRoRO = {
+      Today: 'Astăzi',
+      Month: 'Lună',
+      Week: 'Săptămână',
+      Day: 'Zi',
+      List: 'Listă',
+      'Select View': 'Selectează vizualizarea',
+      '+ {{n}} events': '+ {{n}} evenimente',
+      '+ 1 event': '+ 1 eveniment',
+      'No events': 'Fără evenimente',
+      'Next period': 'Perioada următoare',
+      'Previous period': 'Perioada anterioară',
+      to: 'până la', // as in 2/1/2020 to 2/2/2020
+      'Full day- and multiple day events': 'Evenimente pe durata întregii zile și pe durata mai multor zile',
+      'Link to {{n}} more events on {{date}}': 'Link către {{n}} evenimente suplimentare pe {{date}}',
+      'Link to 1 more event on {{date}}': 'Link către 1 eveniment suplimentar pe {{date}}',
+      CW: 'Săptămâna {{week}}',
+  };
+
+  const timePickerRoRO = {
+      Time: 'Timp',
+      AM: 'AM',
+      PM: 'PM',
+      Cancel: 'Anulează',
+      OK: 'OK',
+      'Select time': 'Selectați ora',
+  };
+
+  const roRO = {
+      ...datePickerRoRO,
+      ...calendarRoRO,
+      ...timePickerRoRO,
+  };
+
+  const datePickerFaIR = {
+      Date: 'تاریخ',
+      'MM/DD/YYYY': 'MM/DD/YYYY',
+      'Next month': 'ماه بعد',
+      'Previous month': 'ماه قبل',
+      'Choose Date': 'انتخاب تاریخ',
+  };
+
+  const calendarFaIR = {
+      Today: 'امروز',
+      Month: 'ماه',
+      Week: 'هفته',
+      Day: 'روز',
+      List: 'لیست',
+      'Select View': 'انتخاب نما',
+      '+ {{n}} events': '+ {{n}} رویدادها',
+      '+ 1 event': '+ 1 رویداد',
+      'No events': 'رویدادی وجود ندارد',
+      'Next period': 'دوره بعدی',
+      'Previous period': 'دوره قبلی',
+      to: 'تا',
+      'Full day- and multiple day events': 'رویدادهای تمام روز و چند روزه',
+      'Link to {{n}} more events on {{date}}': 'لینک به {{n}} رویداد بیشتر در تاریخ {{date}}',
+      'Link to 1 more event on {{date}}': 'لینک به 1 رویداد بیشتر در تاریخ {{date}}',
+      CW: 'هفته {{week}}',
+  };
+
+  const timePickerFaIR = {
+      Time: 'زمان',
+      AM: 'ق.ظ',
+      PM: 'ب.ظ',
+      Cancel: 'لغو',
+      OK: 'تایید',
+      'Select time': 'انتخاب زمان',
+  };
+
+  const faIR = {
+      ...datePickerFaIR,
+      ...calendarFaIR,
+      ...timePickerFaIR,
   };
 
   class InvalidLocaleError extends Error {
@@ -2435,10 +4407,12 @@
   }
 
   const translate = (locale, languages) => (key, translationVariables) => {
-      if (!/^[a-z]{2}-[A-Z]{2}$/.test(locale.value))
+      if (!/^[a-z]{2}-[A-Z]{2}$/.test(locale.value) &&
+          'sr-Latn-RS' !== locale.value) {
           throw new InvalidLocaleError(locale.value);
-      const deHyphenatedLocale = locale.value.replace('-', '');
-      const language = languages[deHyphenatedLocale];
+      }
+      const deHyphenatedLocale = locale.value.replaceAll('-', '');
+      const language = languages.value[deHyphenatedLocale];
       if (!language)
           return key;
       let translation = language[key] || key;
@@ -2451,34 +4425,46 @@
       return translation;
   };
 
-  const datePickerCaES = {
-      Date: 'Data',
-      'MM/DD/YYYY': 'DD/MM/YYYY',
-      'Next month': 'Següent mes',
-      'Previous month': 'Mes anterior',
-      'Choose Date': 'Selecciona una data',
-      'Select View': 'Selecciona una vista',
+  const datePickerHeIL = {
+      Date: 'תַאֲרִיך',
+      'MM/DD/YYYY': 'MM/DD/YYYY',
+      'Next month': 'חודש הבא',
+      'Previous month': 'חודש קודם',
+      'Choose Date': 'בחר תאריך',
   };
 
-  const calendarCaES = {
-      Today: 'Avui',
-      Month: 'Mes',
-      Week: 'Setmana',
-      Day: 'Dia',
-      events: 'Esdeveniments',
-      event: 'Esdeveniment',
-      'No events': 'Sense esdeveniments',
-      'Next period': 'Següent període',
-      'Previous period': 'Període anterior',
-      to: 'a', // as in 2/1/2020 to 2/2/2020
-      'Full day- and multiple day events': 'Esdeveniments de dia complet i de múltiples dies',
-      'Link to {{n}} more events on {{date}}': 'Enllaç a {{n}} esdeveniments més el {{date}}',
-      'Link to 1 more event on {{date}}': 'Enllaç a 1 esdeveniment més el {{date}}',
+  const calendarHeIL = {
+      Today: 'הַיוֹם',
+      Month: 'חוֹדֶשׁ',
+      Week: 'שָׁבוּעַ',
+      Day: 'יוֹם',
+      List: 'רשימה',
+      'Select View': 'בחר תצוגה',
+      '+ {{n}} events': '+ {{n}} אירועים',
+      '+ 1 event': '+ 1 אירוע',
+      'No events': 'אין אירועים',
+      'Next period': 'תקופה הבאה',
+      'Previous period': 'תקופה קודמת',
+      to: 'עד', // as in 2/1/2020 to 2/2/2020
+      'Full day- and multiple day events': 'אירועים לכל היום ולמספר ימים',
+      'Link to {{n}} more events on {{date}}': 'קישור לעוד {{n}} אירועים ב-{{date}}',
+      'Link to 1 more event on {{date}}': 'קישור לאירוע נוסף ב-{{date}}',
+      CW: '{{week}} שָׁבוּעַ',
   };
 
-  const caES = {
-      ...datePickerCaES,
-      ...calendarCaES,
+  const timePickerHeIL = {
+      Time: 'שעה',
+      AM: 'לפנה"צ',
+      PM: 'אחה"צ',
+      Cancel: 'ביטול',
+      OK: 'אישור',
+      'Select time': 'בחר שעה',
+  };
+
+  const heIL = {
+      ...datePickerHeIL,
+      ...calendarHeIL,
+      ...timePickerHeIL,
   };
 
   const translations = {
@@ -2488,6 +4474,7 @@
       enGB,
       svSE,
       zhCN,
+      zhTW,
       jaJP,
       ruRU,
       koKR,
@@ -2495,6 +4482,7 @@
       daDK,
       mkMK,
       plPL,
+      heIL,
       esES,
       nlNL,
       ptBR,
@@ -2506,6 +4494,15 @@
       etEE,
       ukUA,
       caES,
+      srLatnRS,
+      srRS,
+      ltLT,
+      hrHR,
+      slSI,
+      fiFI,
+      roRO,
+      faIR,
+      arEG,
   };
 
   class EventColors {
@@ -2550,15 +4547,28 @@
       });
       const range = signals.signal(null);
       let wasInitialized = false;
+      let lastRangeEmitted__NEEDED_TO_PREVENT_RECURSION_IN_EVENT_RECURRENCE_PACKAGE_WHICH_CAUSES_RANGE_TO_UPDATE_AND_THUS_CAUSES_A_CYCLE = null;
       const callOnRangeUpdate = (_range) => {
           if (!wasInitialized)
               return (wasInitialized = true);
           if (calendarConfig.callbacks.onRangeUpdate && _range.value) {
               calendarConfig.callbacks.onRangeUpdate(_range.value);
           }
+          const lastRange = lastRangeEmitted__NEEDED_TO_PREVENT_RECURSION_IN_EVENT_RECURRENCE_PACKAGE_WHICH_CAUSES_RANGE_TO_UPDATE_AND_THUS_CAUSES_A_CYCLE;
+          if (!_range.value)
+              return;
+          if ((lastRange === null || lastRange === void 0 ? void 0 : lastRange.start) === _range.value.start &&
+              (lastRange === null || lastRange === void 0 ? void 0 : lastRange.end) === _range.value.end)
+              return;
+          Object.values(calendarConfig.plugins || {}).forEach((plugin) => {
+              var _a;
+              (_a = plugin === null || plugin === void 0 ? void 0 : plugin.onRangeUpdate) === null || _a === void 0 ? void 0 : _a.call(plugin, _range.value);
+              lastRangeEmitted__NEEDED_TO_PREVENT_RECURSION_IN_EVENT_RECURRENCE_PACKAGE_WHICH_CAUSES_RANGE_TO_UPDATE_AND_THUS_CAUSES_A_CYCLE =
+                  _range.value;
+          });
       };
       signals.effect(() => {
-          if (calendarConfig.callbacks.onRangeUpdate && range.value) {
+          if (range.value) {
               callOnRangeUpdate(range);
           }
       });
@@ -2604,7 +4614,7 @@
       };
   };
 
-  const createCalendarEventsImpl = (events, config) => {
+  const createCalendarEventsImpl = (events, backgroundEvents, config) => {
       const list = signals.signal(events.map((event) => {
           return externalEventToInternal(event, config);
       }));
@@ -2612,16 +4622,9 @@
       return {
           list,
           filterPredicate,
+          backgroundEvents: signals.signal(backgroundEvents),
       };
   };
-
-  InternalViewName.Week;
-  const DEFAULT_DAY_BOUNDARIES = {
-      start: 0,
-      end: 2400,
-  };
-  const DEFAULT_WEEK_GRID_HEIGHT = 1600;
-  const DATE_GRID_BLOCKER = 'blocker';
 
   const timePointsPerDay = (dayStart, dayEnd, isHybridDay) => {
       if (dayStart === dayEnd)
@@ -2631,10 +4634,22 @@
       return dayEnd - dayStart;
   };
 
+  const getDirection = () => {
+      const html = document.querySelector('html');
+      if (!html) {
+          return 'ltr';
+      }
+      const direction = html.getAttribute('dir');
+      if (direction === 'rtl') {
+          return 'rtl';
+      }
+      return 'ltr';
+  };
+
   class CalendarConfigImpl {
       constructor(locale = DEFAULT_LOCALE, firstDayOfWeek = DEFAULT_FIRST_DAY_OF_WEEK, defaultView = InternalViewName.Week, views = [], dayBoundaries = DEFAULT_DAY_BOUNDARIES, weekOptions, calendars = {}, plugins = {}, isDark = false, isResponsive = true, callbacks = {}, _customComponentFns = {}, minDate = undefined, maxDate = undefined, monthGridOptions = {
           nEventsPerDay: 4,
-      }) {
+      }, theme = undefined, translations = {}, showWeekNumbers = false) {
           Object.defineProperty(this, "defaultView", {
               enumerable: true,
               configurable: true,
@@ -2664,12 +4679,6 @@
               configurable: true,
               writable: true,
               value: _customComponentFns
-          });
-          Object.defineProperty(this, "locale", {
-              enumerable: true,
-              configurable: true,
-              writable: true,
-              value: void 0
           });
           Object.defineProperty(this, "firstDayOfWeek", {
               enumerable: true,
@@ -2725,6 +4734,36 @@
               writable: true,
               value: void 0
           });
+          Object.defineProperty(this, "locale", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: signals.signal(DEFAULT_LOCALE)
+          });
+          Object.defineProperty(this, "theme", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
+          Object.defineProperty(this, "translations", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
+          Object.defineProperty(this, "showWeekNumbers", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: signals.signal(false)
+          });
+          Object.defineProperty(this, "direction", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: 'ltr'
+          });
           this.locale = signals.signal(locale);
           this.firstDayOfWeek = signals.signal(firstDayOfWeek);
           this.views = signals.signal(views);
@@ -2735,6 +4774,10 @@
           this.minDate = signals.signal(minDate);
           this.maxDate = signals.signal(maxDate);
           this.monthGridOptions = signals.signal(monthGridOptions);
+          this.theme = theme;
+          this.translations = signals.signal(translations);
+          this.showWeekNumbers = signals.signal(showWeekNumbers);
+          this.direction = getDirection();
       }
       get isHybridDay() {
           return (this.dayBoundaries.value.start > this.dayBoundaries.value.end ||
@@ -2787,6 +4830,7 @@
                   nDays: 7,
                   eventWidth: 100,
                   timeAxisFormatOptions: { hour: 'numeric' },
+                  eventOverlap: true,
               }
           });
           Object.defineProperty(this, "monthGridOptions", {
@@ -2837,12 +4881,43 @@
               writable: true,
               value: void 0
           });
+          Object.defineProperty(this, "backgroundEvents", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
+          Object.defineProperty(this, "theme", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
+          // TODO: Change for V3. Should only be configured from outside
+          Object.defineProperty(this, "translations", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
+          Object.defineProperty(this, "showWeekNumbers", {
+              enumerable: true,
+              configurable: true,
+              writable: true,
+              value: void 0
+          });
       }
       build() {
-          return new CalendarConfigImpl(this.locale, this.firstDayOfWeek, this.defaultView, this.views, this.dayBoundaries, this.weekOptions, this.calendars, this.plugins, this.isDark, this.isResponsive, this.callbacks, {}, this.minDate, this.maxDate, this.monthGridOptions);
+          return new CalendarConfigImpl(this.locale || DEFAULT_LOCALE, typeof this.firstDayOfWeek === 'number'
+              ? this.firstDayOfWeek
+              : DEFAULT_FIRST_DAY_OF_WEEK, this.defaultView || InternalViewName.Week, this.views || [], this.dayBoundaries || DEFAULT_DAY_BOUNDARIES, this.weekOptions, this.calendars, this.plugins, this.isDark, this.isResponsive, this.callbacks, {}, this.minDate, this.maxDate, this.monthGridOptions, this.theme, this.translations, this.showWeekNumbers);
       }
       withLocale(locale) {
           this.locale = locale;
+          return this;
+      }
+      withTranslations(translation) {
+          this.translations = translation;
           return this;
       }
       withFirstDayOfWeek(firstDayOfWeek) {
@@ -2909,6 +4984,18 @@
           this.monthGridOptions = monthOptions;
           return this;
       }
+      withBackgroundEvents(backgroundEvents) {
+          this.backgroundEvents = backgroundEvents;
+          return this;
+      }
+      withTheme(theme) {
+          this.theme = theme;
+          return this;
+      }
+      withWeekNumbers(showWeekNumbers) {
+          this.showWeekNumbers = showWeekNumbers;
+          return this;
+      }
   }
 
   const createInternalConfig = (config, plugins) => {
@@ -2927,6 +5014,10 @@
           .withMinDate(config.minDate)
           .withMaxDate(config.maxDate)
           .withMonthGridOptions(config.monthGridOptions)
+          .withBackgroundEvents(config.backgroundEvents)
+          .withTheme(config.theme)
+          .withTranslations(config.translations || translations)
+          .withWeekNumbers(config.showWeekNumbers)
           .build();
   };
 
@@ -2984,6 +5075,17 @@
       }
       set firstDayOfWeek(firstDayOfWeek) {
           this.config.firstDayOfWeek.value = firstDayOfWeek;
+      }
+      getMonth(year, month) {
+          if (year === 0)
+              throw new NoYearZeroError();
+          const firstDateOfMonth = new Date(year, month, 1);
+          const lastDateOfMonth = new Date(year, month + 1, 0);
+          const dates = [];
+          for (let date = new Date(firstDateOfMonth); date <= lastDateOfMonth; date.setDate(date.getDate() + 1)) {
+              dates.push(new Date(date));
+          }
+          return dates;
       }
       getMonthWithTrailingAndLeadingDays(year, month) {
           if (year === 0)
@@ -3066,7 +5168,7 @@
   })(Placement || (Placement = {}));
 
   class ConfigImpl {
-      constructor(locale = DEFAULT_LOCALE, firstDayOfWeek = DEFAULT_FIRST_DAY_OF_WEEK, min = toDateString$1(new Date(1970, 0, 1)), max = toDateString$1(new Date(new Date().getFullYear() + 1, 11, 31)), placement = Placement.BOTTOM_START, listeners = {}, style = {}, teleportTo, label, name, disabled) {
+      constructor(locale = DEFAULT_LOCALE, firstDayOfWeek = DEFAULT_FIRST_DAY_OF_WEEK, min = toDateString$1(new Date(1970, 0, 1)), max = toDateString$1(new Date(new Date().getFullYear() + 50, 11, 31)), placement = Placement.BOTTOM_START, listeners = {}, style = {}, teleportTo, label, name, disabled) {
           Object.defineProperty(this, "min", {
               enumerable: true,
               configurable: true,
@@ -3257,14 +5359,27 @@
   }
 
   const createDatePickerConfig = (config, dateSelectionCallback) => {
-      var _a;
+      var _a, _b;
+      const isRtl = getDirection() === 'rtl';
+      let teleportTo;
+      if ((_a = config.datePicker) === null || _a === void 0 ? void 0 : _a.teleportTo) {
+          teleportTo = config.datePicker.teleportTo;
+      }
+      else if (isRtl) {
+          teleportTo = document.body;
+      }
+      let placement = Placement.BOTTOM_END;
+      if (isRtl) {
+          placement = Placement.BOTTOM_START;
+      }
       return new ConfigBuilder()
           .withLocale(config.locale)
           .withFirstDayOfWeek(config.firstDayOfWeek)
           .withMin(config.minDate)
           .withMax(config.maxDate)
-          .withStyle((_a = config.datePicker) === null || _a === void 0 ? void 0 : _a.style)
-          .withPlacement(Placement.BOTTOM_END)
+          .withTeleportTo(teleportTo)
+          .withStyle((_b = config.datePicker) === null || _b === void 0 ? void 0 : _b.style)
+          .withPlacement(placement)
           .withListeners({ onChange: dateSelectionCallback })
           .build();
   };
@@ -3290,6 +5405,72 @@
       }
   };
 
+  const validateConfig = (config) => {
+      var _a, _b, _c, _d;
+      if (config.selectedDate &&
+          !DateFormats.DATE_STRING.test(config.selectedDate)) {
+          throw new Error('[Schedule-X error]: selectedDate must have the format YYYY-MM-DD');
+      }
+      if (config.minDate && !DateFormats.DATE_STRING.test(config.minDate)) {
+          throw new Error('[Schedule-X error]: minDate must have the format YYYY-MM-DD');
+      }
+      if (config.maxDate && !DateFormats.DATE_STRING.test(config.maxDate)) {
+          throw new Error('[Schedule-X error]: maxDate must have the format YYYY-MM-DD');
+      }
+      if (typeof config.firstDayOfWeek !== 'undefined' &&
+          (config.firstDayOfWeek < 0 || config.firstDayOfWeek > 6)) {
+          throw new Error('[Schedule-X error]: firstDayOfWeek must be a number between 0 and 6');
+      }
+      if (typeof ((_a = config.weekOptions) === null || _a === void 0 ? void 0 : _a.gridHeight) !== 'undefined' &&
+          config.weekOptions.gridHeight < 0) {
+          throw new Error('[Schedule-X error]: weekOptions.gridHeight must be a positive number');
+      }
+      if (typeof ((_b = config.weekOptions) === null || _b === void 0 ? void 0 : _b.nDays) !== 'undefined' &&
+          (config.weekOptions.nDays < 1 || config.weekOptions.nDays > 7)) {
+          throw new Error('[Schedule-X error]: weekOptions.nDays must be a number between 1 and 7');
+      }
+      if (typeof ((_c = config.weekOptions) === null || _c === void 0 ? void 0 : _c.eventWidth) !== 'undefined' &&
+          (config.weekOptions.eventWidth < 1 || config.weekOptions.eventWidth > 100)) {
+          throw new Error('[Schedule-X error]: weekOptions.eventWidth must be an integer between 1 and 100');
+      }
+      if (typeof ((_d = config.monthGridOptions) === null || _d === void 0 ? void 0 : _d.nEventsPerDay) !== 'undefined' &&
+          config.monthGridOptions.nEventsPerDay < 0) {
+          throw new Error('[Schedule-X error]: monthGridOptions.nEventsPerDay must be a positive number');
+      }
+      const dayBoundaryPattern = /^\d{2}:00$/;
+      if (typeof config.dayBoundaries !== 'undefined') {
+          const startFormatIsInvalid = !dayBoundaryPattern.test(config.dayBoundaries.start);
+          const endFormatIsInvalid = !dayBoundaryPattern.test(config.dayBoundaries.end);
+          if (startFormatIsInvalid || endFormatIsInvalid) {
+              throw new Error('[Schedule-X error]: dayBoundaries must be an object with "start"- and "end" properties, each with the format HH:mm');
+          }
+      }
+  };
+
+  const validateEvents = (events = []) => {
+      events === null || events === void 0 ? void 0 : events.forEach((event) => {
+          if (!dateTimeStringRegex.test(event.start) &&
+              !dateStringRegex.test(event.start)) {
+              throw new Error(`[Schedule-X error]: Event start time ${event.start} is not a valid time format. Please refer to the docs for more information.`);
+          }
+          if (!dateTimeStringRegex.test(event.end) &&
+              !dateStringRegex.test(event.end)) {
+              throw new Error(`[Schedule-X error]: Event end time ${event.end} is not a valid time format. Please refer to the docs for more information.`);
+          }
+          const isIdDecimalNumber = typeof event.id === 'number' && event.id % 1 !== 0;
+          if (isIdDecimalNumber) {
+              throw new Error(`[Schedule-X error]: Event id ${event.id} is not a valid id. Only non-unicode characters that can be used by document.querySelector is allowed, see: https://developer.mozilla.org/en-US/docs/Web/CSS/ident. We recommend using uuids or integers.`);
+          }
+          // only allow non-unicode characters that can be used by document.querySelector: https://developer.mozilla.org/en-US/docs/Web/CSS/ident
+          if (typeof event.id === 'string' && !/^[a-zA-Z0-9_-]*$/.test(event.id)) {
+              throw new Error(`[Schedule-X error]: Event id ${event.id} is not a valid id. Only non-unicode characters that can be used by document.querySelector is allowed, see: https://developer.mozilla.org/en-US/docs/Web/CSS/ident. We recommend using uuids or integers.`);
+          }
+          if (typeof event.id !== 'string' && typeof event.id !== 'number') {
+              throw new Error(`[Schedule-X error]: Event id ${event.id} is not a valid id. Only non-unicode characters that can be used by document.querySelector is allowed, see: https://developer.mozilla.org/en-US/docs/Web/CSS/ident. We recommend using uuids or integers.`);
+          }
+      });
+  };
+
   const createCalendarAppSingleton = (config, plugins) => {
       var _a;
       const internalConfig = createInternalConfig(config, plugins);
@@ -3298,7 +5479,7 @@
       const dateSelectionCallback = createDateSelectionCallback(calendarState, config);
       const datePickerConfig = createDatePickerConfig(config, dateSelectionCallback);
       const datePickerState = createDatePickerState(datePickerConfig, config.selectedDate || ((_a = config.datePicker) === null || _a === void 0 ? void 0 : _a.selectedDate));
-      const calendarEvents = createCalendarEventsImpl(config.events || [], internalConfig);
+      const calendarEvents = createCalendarEventsImpl(config.events || [], config.backgroundEvents || [], internalConfig);
       return new CalendarAppSingletonBuilder()
           .withConfig(internalConfig)
           .withTimeUnitsImpl(timeUnitsImpl)
@@ -3306,863 +5487,23 @@
           .withCalendarEvents(calendarEvents)
           .withDatePickerConfig(datePickerConfig)
           .withCalendarState(calendarState)
-          .withTranslate(translate(internalConfig.locale, translations))
+          .withTranslate(translate(internalConfig.locale, internalConfig.translations))
           .build();
   };
   const createCalendar = (config, plugins) => {
       validatePlugins(config.plugins, plugins);
+      if (config.skipValidation !== true) {
+          validateEvents(config.events);
+          validateConfig(config);
+      }
       return new CalendarApp(createCalendarAppSingleton(config, plugins || config.plugins || []));
   };
-
-  class PreactView {
-      constructor(config) {
-          Object.defineProperty(this, "randomId", {
-              enumerable: true,
-              configurable: true,
-              writable: true,
-              value: randomStringId()
-          });
-          Object.defineProperty(this, "name", {
-              enumerable: true,
-              configurable: true,
-              writable: true,
-              value: void 0
-          });
-          Object.defineProperty(this, "label", {
-              enumerable: true,
-              configurable: true,
-              writable: true,
-              value: void 0
-          });
-          Object.defineProperty(this, "Component", {
-              enumerable: true,
-              configurable: true,
-              writable: true,
-              value: void 0
-          });
-          Object.defineProperty(this, "setDateRange", {
-              enumerable: true,
-              configurable: true,
-              writable: true,
-              value: void 0
-          });
-          Object.defineProperty(this, "hasSmallScreenCompat", {
-              enumerable: true,
-              configurable: true,
-              writable: true,
-              value: void 0
-          });
-          Object.defineProperty(this, "hasWideScreenCompat", {
-              enumerable: true,
-              configurable: true,
-              writable: true,
-              value: void 0
-          });
-          Object.defineProperty(this, "backwardForwardFn", {
-              enumerable: true,
-              configurable: true,
-              writable: true,
-              value: void 0
-          });
-          Object.defineProperty(this, "backwardForwardUnits", {
-              enumerable: true,
-              configurable: true,
-              writable: true,
-              value: void 0
-          });
-          this.name = config.name;
-          this.label = config.label;
-          this.Component = config.Component;
-          this.setDateRange = config.setDateRange;
-          this.hasSmallScreenCompat = config.hasSmallScreenCompat;
-          this.hasWideScreenCompat = config.hasWideScreenCompat;
-          this.backwardForwardFn = config.backwardForwardFn;
-          this.backwardForwardUnits = config.backwardForwardUnits;
-      }
-      render(onElement, $app) {
-          preact.render(preact.createElement(this.Component, { $app, id: this.randomId }), onElement);
-      }
-      destroy() {
-          const el = document.getElementById(this.randomId);
-          if (el) {
-              el.remove();
-          }
-      }
-  }
-  const createPreactView = (config) => {
-      return new PreactView(config);
-  };
-
-  const timePointToPercentage = (timePointsInDay, dayBoundaries, timePoint) => {
-      if (timePoint < dayBoundaries.start) {
-          const firstDayTimePoints = 2400 - dayBoundaries.start;
-          return ((timePoint + firstDayTimePoints) / timePointsInDay) * 100;
-      }
-      return ((timePoint - dayBoundaries.start) / timePointsInDay) * 100;
-  };
-
-  const getEventHeight = (start, end, dayBoundaries, pointsPerDay) => {
-      return (timePointToPercentage(pointsPerDay, dayBoundaries, timePointsFromString(timeFromDateTime(end))) -
-          timePointToPercentage(pointsPerDay, dayBoundaries, timePointsFromString(timeFromDateTime(start))));
-  };
-  const getLeftRule = (calendarEvent, eventWidth) => {
-      if (!calendarEvent._totalConcurrentEvents ||
-          !calendarEvent._previousConcurrentEvents)
-          return 0;
-      return (((calendarEvent._previousConcurrentEvents || 0) /
-          (calendarEvent._totalConcurrentEvents || 0)) *
-          eventWidth);
-  };
-  const getWidthRule = (leftRule, eventWidth) => {
-      return eventWidth - leftRule;
-  };
-  const getBorderRule = (calendarEvent) => {
-      if (!calendarEvent._previousConcurrentEvents)
-          return 0;
-      return '1px solid #fff';
-  };
-
-  const getTimeGridEventCopyElementId = (id) => {
-      return 'time-grid-event-copy-' + id;
-  };
-
-  const isUIEventTouchEvent = (event) => {
-      return 'touches' in event && typeof event.touches === 'object';
-  };
-
-  function useEventInteractions($app) {
-      const [eventCopy, setEventCopy] = hooks.useState();
-      const updateCopy = (newCopy) => {
-          if (!newCopy)
-              return setEventCopy(undefined);
-          setEventCopy(deepCloneEvent(newCopy, $app));
-      };
-      const [dragStartTimeout, setDragStartTimeout] = hooks.useState();
-      const createDragStartTimeout = (callback, uiEvent) => {
-          setDragStartTimeout(setTimeout(() => callback(uiEvent), 150));
-      };
-      const setClickedEvent = (uiEvent, calendarEvent) => {
-          // For some reason, an event without touches is being triggered on touchend
-          if (isUIEventTouchEvent(uiEvent) &&
-              uiEvent.touches.length === 0)
-              return;
-          if (!$app.config.plugins.eventModal)
-              return;
-          const eventTarget = uiEvent.target;
-          if (!(eventTarget instanceof HTMLElement))
-              return;
-          const calendarEventElement = eventTarget.classList.contains('sx__event')
-              ? eventTarget
-              : eventTarget.closest('.sx__event');
-          if (calendarEventElement instanceof HTMLElement) {
-              $app.config.plugins.eventModal.calendarEventElement.value =
-                  calendarEventElement;
-              $app.config.plugins.eventModal.setCalendarEvent(calendarEvent, calendarEventElement.getBoundingClientRect());
-          }
-      };
-      const setClickedEventIfNotDragging = (calendarEvent, uiEvent) => {
-          if (dragStartTimeout) {
-              clearTimeout(dragStartTimeout);
-              setClickedEvent(uiEvent, calendarEvent);
-          }
-          setDragStartTimeout(undefined);
-      };
-      return {
-          eventCopy,
-          updateCopy,
-          createDragStartTimeout,
-          setClickedEventIfNotDragging,
-          setClickedEvent,
-      };
-  }
-
-  const getCCID = (customComponent, isCopy) => {
-      let customComponentId = customComponent
-          ? 'custom-time-grid-event-' + randomStringId() // needs a unique string to support event recurrence
-          : undefined;
-      if (customComponentId && isCopy)
-          customComponentId += '-' + 'copy';
-      return customComponentId;
-  };
-
-  const invokeOnEventClickCallback = ($app, calendarEvent) => {
-      if ($app.config.callbacks.onEventClick) {
-          $app.config.callbacks.onEventClick(calendarEvent._getExternalEvent());
-      }
-  };
-
-  const getEventCoordinates = (uiEvent) => {
-      const actualEvent = isUIEventTouchEvent(uiEvent)
-          ? uiEvent.touches[0]
-          : uiEvent;
-      return {
-          clientX: actualEvent.clientX,
-          clientY: actualEvent.clientY,
-      };
-  };
-
-  const getYCoordinateInTimeGrid = (dateTimeString, dayBoundaries, pointsPerDay) => {
-      return timePointToPercentage(pointsPerDay, dayBoundaries, timePointsFromString(timeFromDateTime(dateTimeString)));
-  };
-
-  /**
-   * Push a task to the end of the current call stack
-   * */
-  const nextTick = (cb) => {
-      setTimeout(() => {
-          cb();
-      });
-  };
-
-  const focusModal = ($app) => {
-      const calendarWrapper = $app.elements.calendarWrapper;
-      if (!(calendarWrapper instanceof HTMLElement))
-          return;
-      const eventModal = calendarWrapper.querySelector('.sx__event-modal');
-      if (!(eventModal instanceof HTMLElement))
-          return;
-      setTimeout(() => {
-          eventModal.focus();
-      }, 100);
-  };
-
-  function TimeGridEvent({ calendarEvent, dayBoundariesDateTime, isCopy, setMouseDown, }) {
-      var _a, _b, _c, _d;
-      const $app = hooks.useContext(AppContext);
-      const { eventCopy, updateCopy, createDragStartTimeout, setClickedEventIfNotDragging, setClickedEvent, } = useEventInteractions($app);
-      const localizeArgs = [
-          $app.config.locale.value,
-          { hour: 'numeric', minute: 'numeric' },
-      ];
-      const getEventTime = (start, end) => {
-          const localizedStartTime = toJSDate(start).toLocaleTimeString(...localizeArgs);
-          const localizedEndTime = toJSDate(end).toLocaleTimeString(...localizeArgs);
-          return `${localizedStartTime} – ${localizedEndTime}`;
-      };
-      const eventCSSVariables = {
-          borderLeft: `4px solid var(--sx-color-${calendarEvent._color})`,
-          textColor: `var(--sx-color-on-${calendarEvent._color}-container)`,
-          backgroundColor: `var(--sx-color-${calendarEvent._color}-container)`,
-          iconStroke: `var(--sx-color-on-${calendarEvent._color}-container)`,
-      };
-      const leftRule = getLeftRule(calendarEvent, $app.config.weekOptions.value.eventWidth);
-      const handleStartDrag = (uiEvent) => {
-          var _a;
-          if (isUIEventTouchEvent(uiEvent))
-              uiEvent.preventDefault();
-          if (!dayBoundariesDateTime)
-              return; // this can only happen in eventCopy
-          if (!uiEvent.target)
-              return;
-          if (!$app.config.plugins.dragAndDrop)
-              return;
-          if ((_a = calendarEvent._options) === null || _a === void 0 ? void 0 : _a.disableDND)
-              return;
-          const newEventCopy = deepCloneEvent(calendarEvent, $app);
-          updateCopy(newEventCopy);
-          $app.config.plugins.dragAndDrop.createTimeGridDragHandler({
-              $app,
-              eventCoordinates: getEventCoordinates(uiEvent),
-              updateCopy,
-              eventCopy: newEventCopy,
-          }, dayBoundariesDateTime);
-      };
-      const customComponent = $app.config._customComponentFns.timeGridEvent;
-      const customComponentId = getCCID(customComponent, isCopy);
-      hooks.useEffect(() => {
-          if (!customComponent)
-              return;
-          customComponent(getElementByCCID(customComponentId), {
-              calendarEvent: calendarEvent._getExternalEvent(),
-          });
-      }, [calendarEvent, eventCopy]);
-      const handleOnClick = (e) => {
-          e.stopPropagation();
-          invokeOnEventClickCallback($app, calendarEvent);
-      };
-      const handleKeyDown = (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-              e.stopPropagation();
-              setClickedEvent(e, calendarEvent);
-              invokeOnEventClickCallback($app, calendarEvent);
-              nextTick(() => {
-                  focusModal($app);
-              });
-          }
-      };
-      const startResize = (e) => {
-          setMouseDown(true);
-          e.stopPropagation();
-          if (!dayBoundariesDateTime)
-              return; // this can only happen in eventCopy
-          if ($app.config.plugins.resize) {
-              const eventCopy = deepCloneEvent(calendarEvent, $app);
-              updateCopy(eventCopy);
-              $app.config.plugins.resize.createTimeGridEventResizer(eventCopy, updateCopy, e, dayBoundariesDateTime);
-          }
-      };
-      const borderRule = getBorderRule(calendarEvent);
-      const classNames = ['sx__time-grid-event', 'sx__event'];
-      if (isCopy)
-          classNames.push('is-event-copy');
-      if ((_a = calendarEvent._options) === null || _a === void 0 ? void 0 : _a.additionalClasses)
-          classNames.push(...calendarEvent._options.additionalClasses);
-      const handlePointerDown = (e) => {
-          setMouseDown(true);
-          createDragStartTimeout(handleStartDrag, e);
-      };
-      const handlePointerUp = (e) => {
-          nextTick(() => setMouseDown(false));
-          setClickedEventIfNotDragging(calendarEvent, e);
-      };
-      const hasCustomContent = (_b = calendarEvent._customContent) === null || _b === void 0 ? void 0 : _b.timeGrid;
-      return (jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [jsxRuntime.jsx("div", { id: isCopy ? getTimeGridEventCopyElementId(calendarEvent.id) : undefined, "data-event-id": calendarEvent.id, onClick: handleOnClick, onKeyDown: handleKeyDown, onMouseDown: handlePointerDown, onMouseUp: handlePointerUp, onTouchStart: handlePointerDown, onTouchEnd: handlePointerUp, className: classNames.join(' '), tabIndex: 0, role: "button", style: {
-                      top: `${getYCoordinateInTimeGrid(calendarEvent.start, $app.config.dayBoundaries.value, $app.config.timePointsPerDay)}%`,
-                      height: `${getEventHeight(calendarEvent.start, calendarEvent.end, $app.config.dayBoundaries.value, $app.config.timePointsPerDay)}%`,
-                      left: `${leftRule}%`,
-                      width: `${getWidthRule(leftRule, isCopy ? 100 : $app.config.weekOptions.value.eventWidth)}%`,
-                      backgroundColor: customComponent
-                          ? undefined
-                          : eventCSSVariables.backgroundColor,
-                      color: customComponent ? undefined : eventCSSVariables.textColor,
-                      borderTop: borderRule,
-                      borderRight: borderRule,
-                      borderBottom: borderRule,
-                      borderLeft: customComponent
-                          ? undefined
-                          : eventCSSVariables.borderLeft,
-                      padding: customComponent ? '0' : undefined,
-                  }, children: jsxRuntime.jsxs("div", { "data-ccid": customComponentId, className: "sx__time-grid-event-inner", children: [!customComponent && !hasCustomContent && (jsxRuntime.jsxs(preact.Fragment, { children: [calendarEvent.title && (jsxRuntime.jsx("div", { className: "sx__time-grid-event-title", children: calendarEvent.title })), jsxRuntime.jsxs("div", { className: "sx__time-grid-event-time", children: [jsxRuntime.jsx(TimeIcon, { strokeColor: eventCSSVariables.iconStroke }), getEventTime(calendarEvent.start, calendarEvent.end)] }), calendarEvent.people && calendarEvent.people.length > 0 && (jsxRuntime.jsxs("div", { className: "sx__time-grid-event-people", children: [jsxRuntime.jsx(UserIcon, { strokeColor: eventCSSVariables.iconStroke }), concatenatePeople(calendarEvent.people)] })), calendarEvent.location && (jsxRuntime.jsxs("div", { className: "sx__time-grid-event-location", children: [jsxRuntime.jsx(LocationPinIcon, { strokeColor: eventCSSVariables.iconStroke }), calendarEvent.location] }))] })), hasCustomContent && (jsxRuntime.jsx("div", { dangerouslySetInnerHTML: {
-                                  __html: ((_c = calendarEvent._customContent) === null || _c === void 0 ? void 0 : _c.timeGrid) || '',
-                              } })), $app.config.plugins.resize &&
-                              !((_d = calendarEvent._options) === null || _d === void 0 ? void 0 : _d.disableResize) && (jsxRuntime.jsx("div", { className: 'sx__time-grid-event-resize-handle', onMouseDown: startResize }))] }) }), eventCopy && (jsxRuntime.jsx(TimeGridEvent, { calendarEvent: eventCopy, isCopy: true, setMouseDown: setMouseDown }))] }));
-  }
-
-  const sortEventsByStartAndEnd = (a, b) => {
-      if (a.start === b.start) {
-          if (a.end < b.end)
-              return 1;
-          if (a.end > b.end)
-              return -1;
-          return 0;
-      }
-      if (a.start < b.start)
-          return -1;
-      if (a.start > b.start)
-          return 1;
-      return 0;
-  };
-  const sortEventsByStartAndEndWithoutConsideringTime = (a, b) => {
-      const aStart = dateFromDateTime(a.start);
-      const bStart = dateFromDateTime(b.start);
-      const aEnd = dateFromDateTime(a.end);
-      const bEnd = dateFromDateTime(b.end);
-      if (aStart === bStart) {
-          if (aEnd < bEnd)
-              return 1;
-          if (aEnd > bEnd)
-              return -1;
-          return 0;
-      }
-      if (aStart < bStart)
-          return -1;
-      if (aStart > bStart)
-          return 1;
-      return 0;
-  };
-
-  const handleEventConcurrency = (sortedEvents, concurrentEventsCache = [], currentIndex = 0) => {
-      for (let i = currentIndex; i < sortedEvents.length; i++) {
-          const event = sortedEvents[i];
-          const nextEvent = sortedEvents[i + 1];
-          if (concurrentEventsCache.length &&
-              (!nextEvent ||
-                  concurrentEventsCache.every((e) => e.end < nextEvent.start))) {
-              concurrentEventsCache.push(event);
-              for (let ii = 0; ii < concurrentEventsCache.length; ii++) {
-                  const currentEvent = concurrentEventsCache[ii];
-                  const NpreviousConcurrentEvents = concurrentEventsCache.filter((cachedEvent, index) => {
-                      if (cachedEvent === currentEvent || index > ii)
-                          return false;
-                      return (cachedEvent.start <= currentEvent.start &&
-                          cachedEvent.end > currentEvent.start);
-                  }).length;
-                  const NupcomingConcurrentEvents = concurrentEventsCache.filter((cachedEvent, index) => {
-                      if (cachedEvent === currentEvent || index < ii)
-                          return false;
-                      return (cachedEvent.start < currentEvent.end &&
-                          cachedEvent.end >= currentEvent.start);
-                  }).length;
-                  currentEvent._totalConcurrentEvents =
-                      NpreviousConcurrentEvents + NupcomingConcurrentEvents + 1;
-                  currentEvent._previousConcurrentEvents = NpreviousConcurrentEvents;
-              }
-              concurrentEventsCache = [];
-              return handleEventConcurrency(sortedEvents, concurrentEventsCache, i + 1);
-          }
-          if ((nextEvent && event.end > nextEvent.start) ||
-              concurrentEventsCache.some((e) => e.end > event.start)) {
-              concurrentEventsCache.push(event);
-              return handleEventConcurrency(sortedEvents, concurrentEventsCache, i + 1);
-          }
-          event._totalConcurrentEvents = 1;
-          event._previousConcurrentEvents = 0;
-      }
-      return sortedEvents;
-  };
-
-  const getClickDateTime = (e, $app, dayStartDateTime) => {
-      if (!(e.target instanceof HTMLElement))
-          return;
-      const DAY_GRID_CLASS_NAME = 'sx__time-grid-day';
-      const dayGridElement = e.target.classList.contains(DAY_GRID_CLASS_NAME)
-          ? e.target
-          : e.target.closest('.' + DAY_GRID_CLASS_NAME);
-      const clientY = e.clientY - dayGridElement.getBoundingClientRect().top;
-      const clickPercentageOfDay = (clientY / dayGridElement.getBoundingClientRect().height) * 100;
-      const clickTimePointsIntoDay = Math.round(($app.config.timePointsPerDay / 100) * clickPercentageOfDay);
-      return addTimePointsToDateTime(dayStartDateTime, clickTimePointsIntoDay);
-  };
-
-  const getClassNameForWeekday = (weekday) => {
-      switch (weekday) {
-          case 0:
-              return 'sx__sunday';
-          case 1:
-              return 'sx__monday';
-          case 2:
-              return 'sx__tuesday';
-          case 3:
-              return 'sx__wednesday';
-          case 4:
-              return 'sx__thursday';
-          case 5:
-              return 'sx__friday';
-          case 6:
-              return 'sx__saturday';
-          default:
-              throw new Error('Invalid weekday');
-      }
-  };
-
-  function TimeGridDay({ calendarEvents, date }) {
-      /**
-       * The time grid day needs to keep track of whether the mousedown event happened on a calendar event, in order to prevent
-       * click events from firing when dragging an event.
-       * */
-      const [mouseDownOnChild, setMouseDownOnChild] = hooks.useState(false);
-      const $app = hooks.useContext(AppContext);
-      const timeStringFromDayBoundary = timeStringFromTimePoints($app.config.dayBoundaries.value.start);
-      const timeStringFromDayBoundaryEnd = timeStringFromTimePoints($app.config.dayBoundaries.value.end);
-      const dayStartDateTime = setTimeInDateTimeString(date, timeStringFromDayBoundary);
-      const dayEndDateTime = $app.config.isHybridDay
-          ? addDays(setTimeInDateTimeString(date, timeStringFromDayBoundaryEnd), 1)
-          : setTimeInDateTimeString(date, timeStringFromDayBoundaryEnd);
-      const dayBoundariesDateTime = {
-          start: dayStartDateTime,
-          end: dayEndDateTime,
-      };
-      const sortedEvents = calendarEvents.sort(sortEventsByStartAndEnd);
-      const [eventsWithConcurrency, setEventsWithConcurrency] = hooks.useState([]);
-      hooks.useEffect(() => {
-          setEventsWithConcurrency(handleEventConcurrency(sortedEvents));
-      }, [calendarEvents]);
-      const handleOnClick = (e, callback) => {
-          if (!callback || mouseDownOnChild)
-              return;
-          const clickDateTime = getClickDateTime(e, $app, dayStartDateTime);
-          if (clickDateTime) {
-              callback(clickDateTime);
-          }
-      };
-      const handlePointerUp = () => {
-          const msWaitToEnsureThatClickEventWasDispatched = 10;
-          setTimeout(() => {
-              setMouseDownOnChild(false);
-          }, msWaitToEnsureThatClickEventWasDispatched);
-      };
-      const baseClasses = [
-          'sx__time-grid-day',
-          getClassNameForWeekday(toJSDate(date).getDay()),
-      ];
-      const [classNames, setClassNames] = hooks.useState(baseClasses);
-      signals.useSignalEffect(() => {
-          const newClassNames = [...baseClasses];
-          if ($app.datePickerState.selectedDate.value === date)
-              newClassNames.push('is-selected');
-          setClassNames(newClassNames);
-      });
-      return (jsxRuntime.jsx("div", { className: classNames.join(' '), "data-time-grid-date": date, onClick: (e) => handleOnClick(e, $app.config.callbacks.onClickDateTime), onDblClick: (e) => handleOnClick(e, $app.config.callbacks.onDoubleClickDateTime), "aria-label": getLocalizedDate(date, $app.config.locale.value), onMouseLeave: () => setMouseDownOnChild(false), onMouseUp: handlePointerUp, onTouchEnd: handlePointerUp, children: eventsWithConcurrency.map((event) => (jsxRuntime.jsx(TimeGridEvent, { calendarEvent: event, dayBoundariesDateTime: dayBoundariesDateTime, setMouseDown: setMouseDownOnChild }, event.id))) }));
-  }
-
-  const getTimeAxisHours = ({ start, end }, isHybridDay) => {
-      const hours = [];
-      let hour = Math.floor(start / 100);
-      if (isHybridDay) {
-          while (hour < 24) {
-              hours.push(hour);
-              hour += 1;
-          }
-          hour = 0;
-      }
-      const lastHour = end === 0 ? 24 : Math.ceil(end / 100);
-      while (hour < lastHour) {
-          hours.push(hour);
-          hour += 1;
-      }
-      return hours;
-  };
-
-  function TimeAxis() {
-      const $app = hooks.useContext(AppContext);
-      const [hours, setHours] = hooks.useState([]);
-      signals.useSignalEffect(() => {
-          setHours(getTimeAxisHours($app.config.dayBoundaries.value, $app.config.isHybridDay));
-          const hoursPerDay = $app.config.timePointsPerDay / 100;
-          const pixelsPerHour = $app.config.weekOptions.value.gridHeight / hoursPerDay;
-          document.documentElement.style.setProperty('--sx-week-grid-hour-height', `${pixelsPerHour}px`);
-      });
-      const formatter = new Intl.DateTimeFormat($app.config.locale.value, $app.config.weekOptions.value.timeAxisFormatOptions);
-      return (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsx("div", { className: "sx__week-grid__time-axis", children: hours.map((hour) => (jsxRuntime.jsx("div", { className: "sx__week-grid__hour", children: jsxRuntime.jsx("span", { className: "sx__week-grid__hour-text", children: formatter.format(new Date(0, 0, 0, hour)) }) }))) }) }));
-  }
-
-  function DateAxis({ week }) {
-      const $app = hooks.useContext(AppContext);
-      const getClassNames = (date) => {
-          const classNames = [
-              'sx__week-grid__date',
-              getClassNameForWeekday(date.getDay()),
-          ];
-          if (isToday(date)) {
-              classNames.push('sx__week-grid__date--is-today');
-          }
-          return classNames.join(' ');
-      };
-      return (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsx("div", { className: "sx__week-grid__date-axis", children: week.map((date) => (jsxRuntime.jsxs("div", { className: getClassNames(date), "data-date": toDateString$1(date), children: [jsxRuntime.jsx("div", { className: "sx__week-grid__day-name", children: getDayNameShort(date, $app.config.locale.value) }), jsxRuntime.jsx("div", { className: "sx__week-grid__date-number", children: date.getDate() })] }))) }) }));
-  }
-
-  const sortEventsForWeekView = (allCalendarEvents) => {
-      const dateGridEvents = [];
-      const timeGridEvents = [];
-      for (const event of allCalendarEvents) {
-          if (event._isSingleDayTimed || event._isSingleHybridDayTimed) {
-              timeGridEvents.push(event);
-              continue;
-          }
-          if (event._isSingleDayFullDay ||
-              event._isMultiDayFullDay ||
-              event._isMultiDayTimed) {
-              dateGridEvents.push(event);
-          }
-      }
-      return { timeGridEvents, dateGridEvents };
-  };
-
-  const createOneDay = (week, date) => {
-      const dateString = toDateString$1(date);
-      week[dateString] = {
-          date: dateString,
-          timeGridEvents: [],
-          dateGridEvents: {},
-      };
-      return week;
-  };
-  const createWeek = ($app) => {
-      if ($app.calendarState.view.value === InternalViewName.Day)
-          return createOneDay({}, toJSDate($app.calendarState.range.value.start));
-      // Week mode
-      return $app.timeUnitsImpl
-          .getWeekFor(toJSDate($app.datePickerState.selectedDate.value))
-          .slice(0, $app.config.weekOptions.value.nDays)
-          .reduce(createOneDay, {});
-  };
-
-  const positionInTimeGrid = (timeGridEvents, week, $app) => {
-      var _a;
-      for (const event of timeGridEvents) {
-          const range = $app.calendarState.range.value;
-          if (event.start >= range.start && event.end <= range.end) {
-              let date = dateFromDateTime(event.start);
-              const timeFromStart = timeFromDateTime(event.start);
-              if (timePointsFromString(timeFromStart) <
-                  $app.config.dayBoundaries.value.start) {
-                  date = addDays(date, -1);
-              }
-              (_a = week[date]) === null || _a === void 0 ? void 0 : _a.timeGridEvents.push(event);
-          }
-      }
-      return week;
-  };
-
-  /**
-   * Create a table-like representation of the week, where each cell can hold a full-day event or multiple-day-timed event.
-   * If an event lasts more than one day, it creates blockers in the grid for its subsequent days, so that events don't collide.
-   * For example:
-   *
-   * |  Mo    | Tue    |   We   |  Thu   |  Fri   | Sat    | Sun    |
-   * | e1     | blocker| blocker| blocker| blocker| blocker| blocker|
-   * |        |  e2    | blocker|        |  e4    |        |        |
-   * |        |        |  e3    |        |        |        |        |
-   * */
-  const positionInDateGrid = (sortedDateGridEvents, week) => {
-      const weekDates = Object.keys(week).sort();
-      const firstDateOfWeek = weekDates[0];
-      const lastDateOfWeek = weekDates[weekDates.length - 1];
-      const occupiedLevels = new Set();
-      for (const event of sortedDateGridEvents) {
-          const eventOriginalStartDate = dateFromDateTime(event.start);
-          const eventOriginalEndDate = dateFromDateTime(event.end);
-          const isEventStartInWeek = !!week[eventOriginalStartDate];
-          let isEventInWeek = isEventStartInWeek;
-          if (!isEventStartInWeek &&
-              eventOriginalStartDate < firstDateOfWeek &&
-              eventOriginalEndDate >= firstDateOfWeek) {
-              isEventInWeek = true;
-          }
-          if (!isEventInWeek)
-              continue;
-          const firstDateOfEvent = isEventStartInWeek
-              ? eventOriginalStartDate
-              : firstDateOfWeek;
-          const lastDateOfEvent = eventOriginalEndDate <= lastDateOfWeek
-              ? eventOriginalEndDate
-              : lastDateOfWeek;
-          const eventDays = Object.values(week).filter((day) => {
-              return day.date >= firstDateOfEvent && day.date <= lastDateOfEvent;
-          });
-          let levelInWeekForEvent;
-          let testLevel = 0;
-          while (levelInWeekForEvent === undefined) {
-              const isLevelFree = eventDays.every((day) => {
-                  return !day.dateGridEvents[testLevel];
-              });
-              if (isLevelFree) {
-                  levelInWeekForEvent = testLevel;
-                  occupiedLevels.add(testLevel);
-              }
-              else
-                  testLevel++;
-          }
-          for (const [eventDayIndex, eventDay] of eventDays.entries()) {
-              if (eventDayIndex === 0) {
-                  event._nDaysInGrid = eventDays.length;
-                  eventDay.dateGridEvents[levelInWeekForEvent] = event;
-              }
-              else {
-                  eventDay.dateGridEvents[levelInWeekForEvent] = DATE_GRID_BLOCKER;
-              }
-          }
-      }
-      for (const level of Array.from(occupiedLevels)) {
-          for (const [, day] of Object.entries(week)) {
-              if (!day.dateGridEvents[level]) {
-                  day.dateGridEvents[level] = undefined;
-              }
-          }
-      }
-      return week;
-  };
-
-  const getWidthToSubtract = (hasOverflowLeft, hasOverflowRight, enableOverflowSubtraction) => {
-      let widthToSubtract = 2; // 2px for all events, to leave some space between them
-      const eventOverflowMargin = 10; // CORRELATION ID: 1
-      if (hasOverflowLeft && enableOverflowSubtraction)
-          widthToSubtract += eventOverflowMargin;
-      if (hasOverflowRight && enableOverflowSubtraction)
-          widthToSubtract += eventOverflowMargin;
-      return widthToSubtract;
-  };
-  const getBorderRadius = (hasOverflowLeft, hasOverflowRight, forceZeroRule) => {
-      return {
-          borderBottomLeftRadius: hasOverflowLeft || forceZeroRule ? 0 : undefined,
-          borderTopLeftRadius: hasOverflowLeft || forceZeroRule ? 0 : undefined,
-          borderBottomRightRadius: hasOverflowRight || forceZeroRule ? 0 : undefined,
-          borderTopRightRadius: hasOverflowRight || forceZeroRule ? 0 : undefined,
-      };
-  };
-
-  function DateGridEvent({ calendarEvent, gridRow, isCopy, }) {
-      var _a, _b, _c, _d;
-      const $app = hooks.useContext(AppContext);
-      const { eventCopy, updateCopy, createDragStartTimeout, setClickedEventIfNotDragging, setClickedEvent, } = useEventInteractions($app);
-      const eventCSSVariables = {
-          borderLeft: `4px solid var(--sx-color-${calendarEvent._color})`,
-          color: `var(--sx-color-on-${calendarEvent._color}-container)`,
-          backgroundColor: `var(--sx-color-${calendarEvent._color}-container)`,
-      };
-      const handleStartDrag = (uiEvent) => {
-          var _a;
-          if (!$app.config.plugins.dragAndDrop)
-              return;
-          if ((_a = calendarEvent._options) === null || _a === void 0 ? void 0 : _a.disableDND)
-              return;
-          if (isUIEventTouchEvent(uiEvent))
-              uiEvent.preventDefault();
-          const newEventCopy = deepCloneEvent(calendarEvent, $app);
-          updateCopy(newEventCopy);
-          $app.config.plugins.dragAndDrop.createDateGridDragHandler({
-              eventCoordinates: getEventCoordinates(uiEvent),
-              eventCopy: newEventCopy,
-              updateCopy,
-              $app,
-          });
-      };
-      const hasOverflowLeft = dateFromDateTime(calendarEvent.start) <
-          dateFromDateTime($app.calendarState.range.value.start);
-      const hasOverflowRight = dateFromDateTime(calendarEvent.end) >
-          dateFromDateTime($app.calendarState.range.value.end);
-      const overflowStyles = { backgroundColor: eventCSSVariables.backgroundColor };
-      const customComponent = $app.config._customComponentFns.dateGridEvent;
-      let customComponentId = customComponent
-          ? 'custom-date-grid-event-' + randomStringId() // needs a unique string to support event recurrence
-          : undefined;
-      if (isCopy && customComponentId)
-          customComponentId += '-copy';
-      hooks.useEffect(() => {
-          if (!customComponent)
-              return;
-          customComponent(getElementByCCID(customComponentId), {
-              calendarEvent: calendarEvent._getExternalEvent(),
-          });
-      }, [calendarEvent, eventCopy]);
-      const startResize = (mouseEvent) => {
-          mouseEvent.stopPropagation();
-          const eventCopy = deepCloneEvent(calendarEvent, $app);
-          updateCopy(eventCopy);
-          $app.config.plugins.resize.createDateGridEventResizer(eventCopy, updateCopy, mouseEvent);
-      };
-      const handleKeyDown = (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-              e.stopPropagation();
-              setClickedEvent(e, calendarEvent);
-              invokeOnEventClickCallback($app, calendarEvent);
-              nextTick(() => {
-                  focusModal($app);
-              });
-          }
-      };
-      const eventClasses = [
-          'sx__event',
-          'sx__date-grid-event',
-          'sx__date-grid-cell',
-      ];
-      if (isCopy)
-          eventClasses.push('sx__date-grid-event--copy');
-      if (hasOverflowLeft)
-          eventClasses.push('sx__date-grid-event--overflow-left');
-      if (hasOverflowRight)
-          eventClasses.push('sx__date-grid-event--overflow-right');
-      if ((_a = calendarEvent._options) === null || _a === void 0 ? void 0 : _a.additionalClasses)
-          eventClasses.push(...calendarEvent._options.additionalClasses);
-      const borderLeftNonCustom = hasOverflowLeft
-          ? 'none'
-          : eventCSSVariables.borderLeft;
-      const hasCustomContent = (_b = calendarEvent._customContent) === null || _b === void 0 ? void 0 : _b.dateGrid;
-      return (jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [jsxRuntime.jsxs("div", { id: isCopy ? getTimeGridEventCopyElementId(calendarEvent.id) : undefined, tabIndex: 0, "aria-label": calendarEvent.title +
-                      ' ' +
-                      getTimeStamp(calendarEvent, $app.config.locale.value, $app.translate('to')), role: "button", "data-ccid": customComponentId, "data-event-id": calendarEvent.id, onMouseDown: (e) => createDragStartTimeout(handleStartDrag, e), onMouseUp: (e) => setClickedEventIfNotDragging(calendarEvent, e), onTouchStart: (e) => createDragStartTimeout(handleStartDrag, e), onTouchEnd: (e) => setClickedEventIfNotDragging(calendarEvent, e), onClick: () => invokeOnEventClickCallback($app, calendarEvent), onKeyDown: handleKeyDown, className: eventClasses.join(' '), style: {
-                      width: `calc(${calendarEvent._nDaysInGrid * 100}% - ${getWidthToSubtract(hasOverflowLeft, hasOverflowRight, !customComponent)}px)`,
-                      gridRow,
-                      display: eventCopy ? 'none' : 'flex',
-                      padding: customComponent ? '0px' : undefined,
-                      borderLeft: customComponent ? undefined : borderLeftNonCustom,
-                      color: customComponent ? undefined : eventCSSVariables.color,
-                      backgroundColor: customComponent
-                          ? undefined
-                          : eventCSSVariables.backgroundColor,
-                      ...getBorderRadius(hasOverflowLeft, hasOverflowRight, !!customComponent),
-                  }, children: [!customComponent && !hasCustomContent && (jsxRuntime.jsxs(preact.Fragment, { children: [hasOverflowLeft && (jsxRuntime.jsx("div", { className: 'sx__date-grid-event--left-overflow', style: overflowStyles })), jsxRuntime.jsxs("span", { className: "sx__date-grid-event-text", children: [calendarEvent.title, " \u00A0", dateTimeStringRegex.test(calendarEvent.start) && (jsxRuntime.jsx("span", { className: "sx__date-grid-event-time", children: timeFn(calendarEvent.start, $app.config.locale.value) }))] }), hasOverflowRight && (jsxRuntime.jsx("div", { className: 'sx__date-grid-event--right-overflow', style: overflowStyles }))] })), hasCustomContent && (jsxRuntime.jsx("div", { dangerouslySetInnerHTML: {
-                              __html: ((_c = calendarEvent._customContent) === null || _c === void 0 ? void 0 : _c.dateGrid) || '',
-                          } })), $app.config.plugins.resize &&
-                          !((_d = calendarEvent._options) === null || _d === void 0 ? void 0 : _d.disableResize) &&
-                          !hasOverflowRight && (jsxRuntime.jsx("div", { className: "sx__date-grid-event-resize-handle", onMouseDown: startResize }))] }), eventCopy && (jsxRuntime.jsx(DateGridEvent, { calendarEvent: eventCopy, gridRow: gridRow, isCopy: true }))] }));
-  }
-
-  function DateGridDay({ calendarEvents, date }) {
-      return (jsxRuntime.jsx("div", { className: "sx__date-grid-day", "data-date-grid-date": date, children: Object.values(calendarEvents).map((event, index) => {
-              if (event === DATE_GRID_BLOCKER || !event)
-                  return (jsxRuntime.jsx("div", { className: "sx__date-grid-cell", style: { gridRow: index + 1 } }));
-              return jsxRuntime.jsx(DateGridEvent, { calendarEvent: event, gridRow: index + 1 });
-          }) }));
-  }
-
-  const WeekWrapper = ({ $app, id }) => {
-      document.documentElement.style.setProperty('--sx-week-grid-height', `${$app.config.weekOptions.value.gridHeight}px`);
-      const [week, setWeek] = hooks.useState({});
-      signals.useSignalEffect(() => {
-          var _a, _b;
-          const rangeStart = (_a = $app.calendarState.range.value) === null || _a === void 0 ? void 0 : _a.start;
-          const rangeEnd = (_b = $app.calendarState.range.value) === null || _b === void 0 ? void 0 : _b.end;
-          if (!rangeStart || !rangeEnd)
-              return;
-          let newWeek = createWeek($app);
-          const filteredEvents = $app.calendarEvents.filterPredicate.value
-              ? $app.calendarEvents.list.value.filter($app.calendarEvents.filterPredicate.value)
-              : $app.calendarEvents.list.value;
-          const { dateGridEvents, timeGridEvents } = sortEventsForWeekView(filteredEvents);
-          newWeek = positionInDateGrid(dateGridEvents.sort(sortEventsByStartAndEnd), newWeek);
-          newWeek = positionInTimeGrid(timeGridEvents, newWeek, $app);
-          setWeek(newWeek);
-      });
-      return (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsx(AppContext.Provider, { value: $app, children: jsxRuntime.jsxs("div", { className: "sx__week-wrapper", id: id, children: [jsxRuntime.jsx("div", { className: "sx__week-header", children: jsxRuntime.jsxs("div", { className: "sx__week-header-content", children: [jsxRuntime.jsx(DateAxis, { week: Object.values(week).map((day) => toJSDate(day.date)) }), jsxRuntime.jsx("div", { className: "sx__date-grid", "aria-label": $app.translate('Full day- and multiple day events'), children: Object.values(week).map((day) => (jsxRuntime.jsx(DateGridDay, { date: day.date, calendarEvents: day.dateGridEvents }, day.date))) }), jsxRuntime.jsx("div", { className: "sx__week-header-border" })] }) }), jsxRuntime.jsxs("div", { className: "sx__week-grid", children: [jsxRuntime.jsx(TimeAxis, {}), Object.values(week).map((day) => (jsxRuntime.jsx(TimeGridDay, { calendarEvents: day.timeGridEvents, date: day.date }, day.date)))] })] }) }) }));
-  };
-
-  const getRangeStartGivenDayBoundaries = (calendarConfig, date) => {
-      return `${toDateString$1(date)} ${timeStringFromTimePoints(calendarConfig.dayBoundaries.value.start)}`;
-  };
-  const getRangeEndGivenDayBoundaries = (calendarConfig, date) => {
-      let dayEndTimeString = timeStringFromTimePoints(calendarConfig.dayBoundaries.value.end);
-      let newRangeEndDate = toDateString$1(date);
-      if (calendarConfig.isHybridDay) {
-          newRangeEndDate = addDays(newRangeEndDate, 1);
-      }
-      if (calendarConfig.dayBoundaries.value.end === 2400) {
-          dayEndTimeString = '23:59';
-      }
-      return `${newRangeEndDate} ${dayEndTimeString}`;
-  };
-  const setRangeForWeek = (config) => {
-      const weekForDate = config.timeUnitsImpl
-          .getWeekFor(toJSDate(config.date))
-          .slice(0, config.calendarConfig.weekOptions.value.nDays);
-      return {
-          start: getRangeStartGivenDayBoundaries(config.calendarConfig, weekForDate[0]),
-          end: getRangeEndGivenDayBoundaries(config.calendarConfig, weekForDate[weekForDate.length - 1]),
-      };
-  };
-  const setRangeForMonth = (config) => {
-      const { year, month } = toIntegers(config.date);
-      const monthForDate = config.timeUnitsImpl.getMonthWithTrailingAndLeadingDays(year, month);
-      const newRangeEndDate = toDateString$1(monthForDate[monthForDate.length - 1][monthForDate[monthForDate.length - 1].length - 1]);
-      return {
-          start: toDateTimeString(monthForDate[0][0]),
-          end: `${newRangeEndDate} 23:59`,
-      };
-  };
-  const setRangeForDay = (config) => {
-      return {
-          start: getRangeStartGivenDayBoundaries(config.calendarConfig, toJSDate(config.date)),
-          end: getRangeEndGivenDayBoundaries(config.calendarConfig, toJSDate(config.date)),
-      };
-  };
-
-  const config$3 = {
-      name: InternalViewName.Week,
-      label: 'Week',
-      Component: WeekWrapper,
-      setDateRange: setRangeForWeek,
-      hasSmallScreenCompat: false,
-      hasWideScreenCompat: true,
-      backwardForwardFn: addDays,
-      backwardForwardUnits: 7,
-  };
-  const viewWeek = createPreactView(config$3);
-  const createViewWeek = () => createPreactView(config$3);
 
   const createWeekForMonth = (week, day) => {
       week.push({
           date: toDateString$1(day),
           events: {},
+          backgroundEvents: [],
       });
       return week;
   };
@@ -4191,7 +5532,7 @@
       const hasStartDate = dateFromDateTime(calendarEvent.start) === date;
       const nDays = calendarEvent._eventFragments[date];
       const eventCSSVariables = {
-          borderLeft: hasStartDate
+          borderInlineStart: hasStartDate
               ? `4px solid var(--sx-color-${calendarEvent._color})`
               : undefined,
           color: `var(--sx-color-on-${calendarEvent._color}-container)`,
@@ -4224,13 +5565,17 @@
       }, [calendarEvent]);
       const handleOnClick = (e) => {
           e.stopPropagation(); // prevent the click from bubbling up to the day element
-          invokeOnEventClickCallback($app, calendarEvent);
+          invokeOnEventClickCallback($app, calendarEvent, e);
+      };
+      const handleOnDoubleClick = (e) => {
+          e.stopPropagation(); // prevent the click from bubbling up to the day element
+          invokeOnEventDoubleClickCallback($app, calendarEvent, e);
       };
       const handleKeyDown = (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
               e.stopPropagation();
               setClickedEvent(e, calendarEvent);
-              invokeOnEventClickCallback($app, calendarEvent);
+              invokeOnEventClickCallback($app, calendarEvent, e);
               nextTick(() => {
                   focusModal($app);
               });
@@ -4244,16 +5589,20 @@
       if ((_c = calendarEvent._options) === null || _c === void 0 ? void 0 : _c.additionalClasses) {
           classNames.push(...calendarEvent._options.additionalClasses);
       }
+      if (wasEventAddedInLastSecond(calendarEvent))
+          classNames.push('is-event-new');
       if (hasOverflowLeft)
           classNames.push('sx__month-grid-event--overflow-left');
       if (hasOverflowRight)
           classNames.push('sx__month-grid-event--overflow-right');
       const hasCustomContent = (_d = calendarEvent._customContent) === null || _d === void 0 ? void 0 : _d.monthGrid;
-      return (jsxRuntime.jsxs("div", { draggable: !!$app.config.plugins.dragAndDrop, "data-event-id": calendarEvent.id, "data-ccid": customComponentId, onMouseDown: (e) => createDragStartTimeout(handleStartDrag, e), onMouseUp: (e) => setClickedEventIfNotDragging(calendarEvent, e), onTouchStart: (e) => createDragStartTimeout(handleStartDrag, e), onTouchEnd: (e) => setClickedEventIfNotDragging(calendarEvent, e), onClick: handleOnClick, onKeyDown: handleKeyDown, className: classNames.join(' '), style: {
+      return (jsxRuntime.jsxs("div", { draggable: !!$app.config.plugins.dragAndDrop, "data-event-id": calendarEvent.id, "data-ccid": customComponentId, onMouseDown: (e) => createDragStartTimeout(handleStartDrag, e), onMouseUp: (e) => setClickedEventIfNotDragging(calendarEvent, e), onTouchStart: (e) => createDragStartTimeout(handleStartDrag, e), onTouchEnd: (e) => setClickedEventIfNotDragging(calendarEvent, e), onClick: handleOnClick, onDblClick: handleOnDoubleClick, onKeyDown: handleKeyDown, className: classNames.join(' '), style: {
               gridRow,
               width: eventCSSVariables.width,
               padding: customComponent ? '0px' : undefined,
-              borderLeft: customComponent ? undefined : eventCSSVariables.borderLeft,
+              borderInlineStart: customComponent
+                  ? undefined
+                  : eventCSSVariables.borderInlineStart,
               color: customComponent ? undefined : eventCSSVariables.color,
               backgroundColor: customComponent
                   ? undefined
@@ -4268,8 +5617,8 @@
       const nEventsInDay = Object.values(day.events).filter((event) => typeof event === 'object' || event === DATE_GRID_BLOCKER).length;
       const getEventTranslationSingularOrPlural = (nOfAdditionalEvents) => {
           if (nOfAdditionalEvents === 1)
-              return $app.translate('event');
-          return $app.translate('events');
+              return $app.translate('+ 1 event');
+          return $app.translate('+ {{n}} events', { n: nOfAdditionalEvents });
       };
       const getAriaLabelSingularOrPlural = (nOfAdditionalEvents) => {
           if (nOfAdditionalEvents === 1) {
@@ -4285,7 +5634,7 @@
       const handleClickAdditionalEvents = (e) => {
           e.stopPropagation();
           if ($app.config.callbacks.onClickPlusEvents)
-              $app.config.callbacks.onClickPlusEvents(day.date);
+              $app.config.callbacks.onClickPlusEvents(day.date, e);
           if (!$app.config.views.value.find((view) => view.name === InternalViewName.Day))
               return;
           // Timeout to display the ripple effect
@@ -4320,24 +5669,73 @@
               .filter((event) => event === DATE_GRID_BLOCKER || typeof event === 'object').length;
       };
       const numberOfNonDisplayedEvents = getNumberOfNonDisplayedEvents();
-      return (jsxRuntime.jsxs("div", { className: wrapperClasses.join(' '), "data-date": day.date, onClick: () => $app.config.callbacks.onClickDate &&
-              $app.config.callbacks.onClickDate(day.date), "aria-label": getLocalizedDate(day.date, $app.config.locale.value), onDblClick: () => { var _a, _b; return (_b = (_a = $app.config.callbacks).onDoubleClickDate) === null || _b === void 0 ? void 0 : _b.call(_a, day.date); }, children: [jsxRuntime.jsxs("div", { className: "sx__month-grid-day__header", children: [isFirstWeek ? (jsxRuntime.jsx("div", { className: "sx__month-grid-day__header-day-name", children: getDayNameShort(dayDate, $app.config.locale.value) })) : null, jsxRuntime.jsx("div", { className: dateClassNames.join(' '), children: dayDate.getDate() })] }), jsxRuntime.jsx("div", { className: "sx__month-grid-day__events", children: Object.values(day.events)
+      const dayStartDateTime = day.date + ' 00:00';
+      const dayEndDateTime = day.date + ' 23:59';
+      const fullDayBackgroundEvent = day.backgroundEvents.find((event) => {
+          const eventStartWithTime = dateStringRegex.test(event.start)
+              ? event.start + ' 00:00'
+              : event.start;
+          const eventEndWithTime = dateStringRegex.test(event.end)
+              ? event.end + ' 23:59'
+              : event.end;
+          return (eventStartWithTime <= dayStartDateTime &&
+              eventEndWithTime >= dayEndDateTime);
+      });
+      const handleMouseDown = (e) => {
+          const target = e.target;
+          if (!target.classList.contains('sx__month-grid-day'))
+              return;
+          const callback = $app.config.callbacks.onMouseDownMonthGridDate;
+          if (callback)
+              callback(day.date, e);
+      };
+      const monthGridDayNameCustomComponent = $app.config._customComponentFns.monthGridDayName;
+      const monthGridDayNameCCID = hooks.useState(monthGridDayNameCustomComponent ? randomStringId() : '')[0];
+      hooks.useEffect(() => {
+          if (!monthGridDayNameCustomComponent)
+              return;
+          const dayNameEl = document.querySelector(`[data-ccid="${monthGridDayNameCCID}"]`);
+          if (!(dayNameEl instanceof HTMLElement)) {
+              return;
+          }
+          monthGridDayNameCustomComponent(dayNameEl, {
+              day: toJSDate(day.date).getDay(),
+          });
+      }, [day]);
+      const monthGridDateCustomComponent = $app.config._customComponentFns.monthGridDate;
+      const monthGridDateCCID = hooks.useState(monthGridDateCustomComponent ? randomStringId() : '')[0];
+      hooks.useEffect(() => {
+          if (!monthGridDateCustomComponent)
+              return;
+          const dateEl = document.querySelector(`[data-ccid="${monthGridDateCCID}"]`);
+          if (!(dateEl instanceof HTMLElement))
+              return;
+          monthGridDateCustomComponent(dateEl, {
+              date: toJSDate(day.date).getDate(),
+              jsDate: toJSDate(day.date),
+          });
+      }, [day]);
+      return (jsxRuntime.jsxs("div", { className: wrapperClasses.join(' '), "data-date": day.date, onClick: (e) => $app.config.callbacks.onClickDate &&
+              $app.config.callbacks.onClickDate(day.date, e), "aria-label": getLocalizedDate(day.date, $app.config.locale.value), onDblClick: (e) => { var _a, _b; return (_b = (_a = $app.config.callbacks).onDoubleClickDate) === null || _b === void 0 ? void 0 : _b.call(_a, day.date, e); }, onMouseDown: handleMouseDown, children: [fullDayBackgroundEvent && (jsxRuntime.jsx(jsxRuntime.Fragment, { children: jsxRuntime.jsx("div", { className: "sx__month-grid-background-event", title: fullDayBackgroundEvent.title, style: {
+                          ...fullDayBackgroundEvent.style,
+                      } }) })), jsxRuntime.jsxs("div", { className: "sx__month-grid-day__header", children: [isFirstWeek ? (jsxRuntime.jsx(jsxRuntime.Fragment, { children: monthGridDayNameCustomComponent ? (jsxRuntime.jsx("div", { "data-ccid": monthGridDayNameCCID })) : (jsxRuntime.jsx("div", { className: "sx__month-grid-day__header-day-name", children: getDayNameShort(dayDate, $app.config.locale.value) })) })) : null, monthGridDateCCID ? (jsxRuntime.jsx("div", { "data-ccid": monthGridDateCCID })) : (jsxRuntime.jsx("div", { className: dateClassNames.join(' '), children: dayDate.getDate() }))] }), jsxRuntime.jsx("div", { className: "sx__month-grid-day__events", children: Object.values(day.events)
                       .slice(0, $app.config.monthGridOptions.value.nEventsPerDay)
                       .map((event, index) => {
                       if (typeof event !== 'object')
                           return (jsxRuntime.jsx("div", { className: "sx__month-grid-blocker sx__month-grid-cell", style: { gridRow: index + 1 } }));
                       return (jsxRuntime.jsx(MonthGridEvent, { gridRow: index + 1, calendarEvent: event, date: day.date, isFirstWeek: isFirstWeek, isLastWeek: isLastWeek }));
-                  }) }), numberOfNonDisplayedEvents > 0 ? (jsxRuntime.jsx("button", { className: "sx__month-grid-day__events-more sx__ripple--wide", "aria-label": getAriaLabelSingularOrPlural(numberOfNonDisplayedEvents), onClick: handleClickAdditionalEvents, children: `+ ${numberOfNonDisplayedEvents} ${getEventTranslationSingularOrPlural(numberOfNonDisplayedEvents)}` })) : null] }));
+                  }) }), numberOfNonDisplayedEvents > 0 ? (jsxRuntime.jsx("button", { type: "button", className: "sx__month-grid-day__events-more sx__ripple--wide", "aria-label": getAriaLabelSingularOrPlural(numberOfNonDisplayedEvents), onClick: handleClickAdditionalEvents, children: getEventTranslationSingularOrPlural(numberOfNonDisplayedEvents) })) : null] }));
   }
 
   function MonthGridWeek({ week, isFirstWeek, isLastWeek, }) {
-      return (jsxRuntime.jsx("div", { className: "sx__month-grid-week", children: week.map((day) => {
-              /**
-               * The day component keeps internal state, and needs to be thrown away once the day changes.
-               * */
-              const dateKey = day.date;
-              return (jsxRuntime.jsx(MonthGridDay, { day: day, isFirstWeek: isFirstWeek, isLastWeek: isLastWeek }, dateKey));
-          }) }));
+      const $app = hooks.useContext(AppContext);
+      return (jsxRuntime.jsxs("div", { className: "sx__month-grid-week", children: [$app.config.showWeekNumbers.value && (jsxRuntime.jsx("div", { className: "sx__month-grid-week__week-number", children: getWeekNumber(toJSDate(week[0].date), $app.config.firstDayOfWeek.value) })), week.map((day) => {
+                  /**
+                   * The day component keeps internal state, and needs to be thrown away once the day changes.
+                   * */
+                  const dateKey = day.date;
+                  return (jsxRuntime.jsx(MonthGridDay, { day: day, isFirstWeek: isFirstWeek, isLastWeek: isLastWeek }, dateKey));
+              })] }));
   }
 
   const positionInMonthWeek = (sortedEvents, week) => {
@@ -4410,23 +5808,25 @@
   };
 
   const MonthGridWrapper = ({ $app, id }) => {
-      var _a, _b;
       const [month, setMonth] = hooks.useState([]);
-      hooks.useEffect(() => {
+      signals.useSignalEffect(() => {
           $app.calendarEvents.list.value.forEach((event) => {
               event._eventFragments = {};
           });
           const newMonth = createMonth($app.datePickerState.selectedDate.value, $app.timeUnitsImpl);
+          newMonth.forEach((week) => {
+              week.forEach((day) => {
+                  day.backgroundEvents = filterByRange($app.calendarEvents.backgroundEvents.value, {
+                      start: day.date,
+                      end: day.date,
+                  });
+              });
+          });
           const filteredEvents = $app.calendarEvents.filterPredicate.value
               ? $app.calendarEvents.list.value.filter($app.calendarEvents.filterPredicate.value)
               : $app.calendarEvents.list.value;
-          setMonth(positionInMonth(newMonth, filteredEvents.sort(sortEventsByStartAndEndWithoutConsideringTime)));
-      }, [
-          (_a = $app.calendarState.range.value) === null || _a === void 0 ? void 0 : _a.start,
-          (_b = $app.calendarState.range.value) === null || _b === void 0 ? void 0 : _b.end,
-          $app.calendarEvents.list.value,
-          $app.calendarEvents.filterPredicate.value,
-      ]);
+          setMonth(positionInMonth(newMonth, filteredEvents.sort(sortEventsForMonthGrid)));
+      });
       return (jsxRuntime.jsx(AppContext.Provider, { value: $app, children: jsxRuntime.jsx("div", { id: id, className: "sx__month-grid-wrapper", children: month.map((week, index) => (jsxRuntime.jsx(MonthGridWeek, { week: week, isFirstWeek: index === 0, isLastWeek: index === month.length - 1 }, index))) }) }));
   };
 
@@ -4442,23 +5842,6 @@
   };
   const viewMonthGrid = createPreactView(config$2);
   const createViewMonthGrid = () => createPreactView(config$2);
-
-  const DayWrapper = ({ $app, id }) => {
-      return jsxRuntime.jsx(WeekWrapper, { "$app": $app, id: id });
-  };
-
-  const config$1 = {
-      name: InternalViewName.Day,
-      label: 'Day',
-      setDateRange: setRangeForDay,
-      hasWideScreenCompat: true,
-      hasSmallScreenCompat: true,
-      Component: DayWrapper,
-      backwardForwardFn: addDays,
-      backwardForwardUnits: 1,
-  };
-  const viewDay = createPreactView(config$1);
-  const createViewDay = () => createPreactView(config$1);
 
   const createAgendaMonth = (date, timeUnitsImpl) => {
       const { year, month } = toIntegers(date);
@@ -4488,10 +5871,11 @@
           dayClasses.push('sx__month-agenda-day--active');
       if (monthOfDay !== monthSelected)
           dayClasses.push('is-leading-or-trailing');
-      const handleClick = () => {
-          var _a, _b;
+      const handleClick = (e, callback) => {
           setActiveDate(day.date);
-          (_b = (_a = $app.config.callbacks).onClickAgendaDate) === null || _b === void 0 ? void 0 : _b.call(_a, day.date);
+          if (!callback)
+              return;
+          callback(day.date, e);
       };
       const hasFocus = (weekDay) => weekDay.date === $app.datePickerState.selectedDate.value;
       const handleKeyDown = (event) => {
@@ -4503,20 +5887,27 @@
           ]);
           $app.datePickerState.selectedDate.value = addDays($app.datePickerState.selectedDate.value, keyMapDaysToAdd.get(event.key) || 0);
       };
-      return (jsxRuntime.jsxs("button", { className: dayClasses.join(' '), onClick: handleClick, "aria-label": getLocalizedDate(day.date, $app.config.locale.value), tabIndex: hasFocus(day) ? 0 : -1, "data-agenda-focus": hasFocus(day) ? 'true' : undefined, onKeyDown: handleKeyDown, children: [jsxRuntime.jsx("div", { children: jsDate.getDate() }), jsxRuntime.jsx("div", { className: "sx__month-agenda-day__event-icons", children: day.events.slice(0, 3).map((event) => (jsxRuntime.jsx("div", { style: {
-                          backgroundColor: `var(--sx-color-${event._color})`,
-                          filter: `brightness(1.6)`,
-                      }, className: "sx__month-agenda-day__event-icon" }))) })] }));
+      const isBeforeMinDate = !!($app.config.minDate.value && day.date < $app.config.minDate.value);
+      const isPastMaxDate = !!($app.config.maxDate.value && day.date > $app.config.maxDate.value);
+      return (jsxRuntime.jsxs("button", { type: "button", className: dayClasses.join(' '), onClick: (e) => handleClick(e, $app.config.callbacks.onClickAgendaDate), onDblClick: (e) => handleClick(e, $app.config.callbacks.onDoubleClickAgendaDate), disabled: isBeforeMinDate || isPastMaxDate, "aria-label": getLocalizedDate(day.date, $app.config.locale.value), tabIndex: hasFocus(day) ? 0 : -1, "data-agenda-focus": hasFocus(day) ? 'true' : undefined, onKeyDown: handleKeyDown, children: [jsxRuntime.jsx("div", { children: jsDate.getDate() }), jsxRuntime.jsx("div", { className: "sx__month-agenda-day__event-icons", children: day.events.slice(0, 3).map((event) => (jsxRuntime.jsx("div", { style: { backgroundColor: `var(--sx-color-${event._color})` }, className: "sx__month-agenda-day__event-icon" }))) })] }));
   }
 
   function MonthAgendaWeek({ week, setActiveDate, activeDate, }) {
-      return (jsxRuntime.jsx("div", { className: "sx__month-agenda-week", children: week.map((day, index) => (jsxRuntime.jsx(MonthAgendaDay, { setActiveDate: setActiveDate, day: day, isActive: activeDate === day.date }, index + day.date))) }));
+      const $app = hooks.useContext(AppContext);
+      return (jsxRuntime.jsxs("div", { className: "sx__month-agenda-week", children: [$app.config.showWeekNumbers.value && (jsxRuntime.jsx("div", { className: "sx__month-agenda-week__week-number", children: getWeekNumber(toJSDate(week[0].date), $app.config.firstDayOfWeek.value) })), week.map((day, index) => (jsxRuntime.jsx(MonthAgendaDay, { setActiveDate: setActiveDate, day: day, isActive: activeDate === day.date }, index + day.date)))] }));
   }
 
   function MonthAgendaDayNames({ week }) {
       const $app = hooks.useContext(AppContext);
       const localizedShortDayNames = getOneLetterOrShortDayNames(week.map((day) => toJSDate(day.date)), $app.config.locale.value);
-      return (jsxRuntime.jsx("div", { className: "sx__month-agenda-day-names", children: localizedShortDayNames.map((oneLetterDayName) => (jsxRuntime.jsx("div", { className: "sx__month-agenda-day-name", children: oneLetterDayName }))) }));
+      const classNames = hooks.useMemo(() => {
+          const ret = ['sx__month-agenda-day-names'];
+          if ($app.config.showWeekNumbers.value) {
+              ret.push('sx__has-week-numbers');
+          }
+          return ret.join(' ');
+      }, [$app.config.showWeekNumbers.value]);
+      return (jsxRuntime.jsx("div", { className: classNames, children: localizedShortDayNames.map((oneLetterDayName) => (jsxRuntime.jsx("div", { className: "sx__month-agenda-day-name", children: oneLetterDayName }))) }));
   }
 
   const getAllEventDates = (startDate, endDate) => {
@@ -4553,11 +5944,11 @@
       const eventCSSVariables = {
           backgroundColor: `var(--sx-color-${calendarEvent._color}-container)`,
           color: `var(--sx-color-on-${calendarEvent._color}-container)`,
-          borderLeft: `4px solid var(--sx-color-${calendarEvent._color})`,
+          borderInlineStart: `4px solid var(--sx-color-${calendarEvent._color})`,
       };
       const customComponent = $app.config._customComponentFns.monthAgendaEvent;
       const customComponentId = customComponent
-          ? 'custom-month-agenda-event-' + calendarEvent.id
+          ? 'custom-month-agenda-event-' + randomStringId()
           : undefined;
       hooks.useEffect(() => {
           if (!customComponent)
@@ -4568,27 +5959,36 @@
       }, [calendarEvent]);
       const onClick = (e) => {
           setClickedEvent(e, calendarEvent);
-          invokeOnEventClickCallback($app, calendarEvent);
+          invokeOnEventClickCallback($app, calendarEvent, e);
+      };
+      const onDoubleClick = (e) => {
+          setClickedEvent(e, calendarEvent);
+          invokeOnEventDoubleClickCallback($app, calendarEvent, e);
       };
       const onKeyDown = (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
               e.stopPropagation();
               setClickedEvent(e, calendarEvent);
-              invokeOnEventClickCallback($app, calendarEvent);
+              invokeOnEventClickCallback($app, calendarEvent, e);
               nextTick(() => {
                   focusModal($app);
               });
           }
       };
       const hasCustomContent = (_a = calendarEvent._customContent) === null || _a === void 0 ? void 0 : _a.monthAgenda;
-      return (jsxRuntime.jsxs("div", { className: "sx__event sx__month-agenda-event", "data-ccid": customComponentId, "data-event-id": calendarEvent.id, style: {
+      const classNames = ['sx__event', 'sx__month-agenda-event'];
+      if (wasEventAddedInLastSecond(calendarEvent))
+          classNames.push('is-event-new');
+      return (jsxRuntime.jsxs("div", { className: classNames.join(' '), "data-ccid": customComponentId, "data-event-id": calendarEvent.id, style: {
               backgroundColor: customComponent
                   ? undefined
                   : eventCSSVariables.backgroundColor,
               color: customComponent ? undefined : eventCSSVariables.color,
-              borderLeft: customComponent ? undefined : eventCSSVariables.borderLeft,
+              borderInlineStart: customComponent
+                  ? undefined
+                  : eventCSSVariables.borderInlineStart,
               padding: customComponent ? '0px' : undefined,
-          }, onClick: (e) => onClick(e), onKeyDown: onKeyDown, tabIndex: 0, role: "button", children: [!customComponent && !hasCustomContent && (jsxRuntime.jsxs(preact.Fragment, { children: [jsxRuntime.jsx("div", { className: "sx__month-agenda-event__title", children: calendarEvent.title }), jsxRuntime.jsxs("div", { className: "sx__month-agenda-event__time sx__month-agenda-event__has-icon", children: [jsxRuntime.jsx(TimeIcon, { strokeColor: `var(--sx-color-on-${calendarEvent._color}-container)` }), jsxRuntime.jsx("div", { dangerouslySetInnerHTML: {
+          }, onClick: (e) => onClick(e), onDblClick: (e) => onDoubleClick(e), onKeyDown: onKeyDown, tabIndex: 0, role: "button", children: [!customComponent && !hasCustomContent && (jsxRuntime.jsxs(preact.Fragment, { children: [jsxRuntime.jsx("div", { className: "sx__month-agenda-event__title", children: calendarEvent.title }), jsxRuntime.jsxs("div", { className: "sx__month-agenda-event__time sx__month-agenda-event__has-icon", children: [jsxRuntime.jsx(TimeIcon, { strokeColor: `var(--sx-color-on-${calendarEvent._color}-container)` }), jsxRuntime.jsx("div", { dangerouslySetInnerHTML: {
                                       __html: getTimeStamp(calendarEvent, $app.config.locale.value),
                                   } })] })] })), hasCustomContent && (jsxRuntime.jsx("div", { dangerouslySetInnerHTML: {
                       __html: ((_b = calendarEvent._customContent) === null || _b === void 0 ? void 0 : _b.monthAgenda) || '',
@@ -4637,7 +6037,7 @@
                           .find((day) => day.date === $app.datePickerState.selectedDate.value)) === null || _a === void 0 ? void 0 : _a.events) || [] }, $app.datePickerState.selectedDate.value)] }) }));
   };
 
-  const config = {
+  const config$1 = {
       name: InternalViewName.MonthAgenda,
       label: 'Month',
       setDateRange: setRangeForMonth,
@@ -4647,13 +6047,194 @@
       backwardForwardFn: addMonths,
       backwardForwardUnits: 1,
   };
-  const viewMonthAgenda = createPreactView(config);
-  const createViewMonthAgenda = () => createPreactView(config);
+  const viewMonthAgenda = createPreactView(config$1);
+  const createViewMonthAgenda = () => createPreactView(config$1);
 
+  const scrollOnDateSelection = ($app, wrapperRef) => {
+      if (!wrapperRef.current)
+          return;
+      const selectedDate = $app.datePickerState.selectedDate.value;
+      const selectedDayElement = wrapperRef.current.querySelector(`.sx__list-day[data-date="${selectedDate}"]`);
+      if (selectedDayElement instanceof HTMLElement) {
+          requestAnimationFrame(() => {
+              selectedDayElement.scrollIntoView({
+                  behavior: 'instant',
+                  block: 'start',
+              });
+          });
+      }
+  };
+
+  const ListWrapper = ({ $app, id, }) => {
+      const [daysWithEvents, setDaysWithEvents] = hooks.useState([]);
+      const wrapperRef = hooks.useRef(null);
+      const { setClickedEvent } = useEventInteractions($app);
+      /**
+       * "hack" for preventing the onScrollDayIntoView callback from being called just after events have changed
+       * any ideas for how to improve this are welcome
+       * */
+      const blockOnScrollDayIntoViewCallback = hooks.useRef(false);
+      const blockTimeoutRef = hooks.useRef(null);
+      const updateDaysWithEvents = (events) => {
+          const daysWithEventsMap = events.reduce((acc, event) => {
+              const startDate = dateFromDateTime(event.start);
+              const endDate = dateFromDateTime(event.end);
+              let currentDate = startDate;
+              while (currentDate <= endDate) {
+                  if (!acc[currentDate]) {
+                      acc[currentDate] = [];
+                  }
+                  acc[currentDate].push(event);
+                  currentDate = addDays(currentDate, 1);
+              }
+              return acc;
+          }, {});
+          const sortedDays = Object.entries(daysWithEventsMap)
+              .map(([date, events]) => ({
+              date,
+              events: events.sort((a, b) => a.start.localeCompare(b.start)),
+          }))
+              .sort((a, b) => a.date.localeCompare(b.date));
+          setDaysWithEvents(sortedDays);
+          if (blockTimeoutRef.current) {
+              clearTimeout(blockTimeoutRef.current);
+          }
+          blockTimeoutRef.current = setTimeout(() => {
+              blockOnScrollDayIntoViewCallback.current = false;
+              blockTimeoutRef.current = null;
+          }, 100);
+      };
+      hooks.useEffect(() => {
+          /**
+           * onScrollDayIntoView can never be allowed to be called as a side effect of events changing.
+           * Otherwise, implementers will have to write custom logic to prevent infinite recursion.
+           *
+           * Open to any ideas for how to improve this and make do without a timeout.
+           * */
+          blockOnScrollDayIntoViewCallback.current = true;
+          updateDaysWithEvents($app.calendarEvents.list.value);
+      }, [$app.calendarEvents.list.value]);
+      hooks.useEffect(() => {
+          const handleScroll = () => {
+              if (blockTimeoutRef.current) {
+                  clearTimeout(blockTimeoutRef.current);
+                  blockTimeoutRef.current = null;
+                  blockOnScrollDayIntoViewCallback.current = false;
+              }
+          };
+          const wrapper = wrapperRef.current;
+          if (wrapper) {
+              wrapper.addEventListener('scroll', handleScroll);
+              return () => {
+                  wrapper.removeEventListener('scroll', handleScroll);
+              };
+          }
+      }, []);
+      const [interSectionObserver, setIntersectionObserver] = hooks.useState(null);
+      hooks.useEffect(() => {
+          if (!wrapperRef.current || !$app.config.callbacks.onScrollDayIntoView)
+              return;
+          const _observer = interSectionObserver ||
+              new IntersectionObserver((entries) => {
+                  entries.forEach((entry) => {
+                      if (entry.isIntersecting) {
+                          const date = entry.target.getAttribute('data-date');
+                          if (date &&
+                              $app.config.callbacks.onScrollDayIntoView &&
+                              !blockOnScrollDayIntoViewCallback.current) {
+                              $app.config.callbacks.onScrollDayIntoView(date);
+                          }
+                      }
+                  });
+              }, {
+                  root: wrapperRef.current,
+                  rootMargin: '0px',
+                  threshold: 0.1,
+              });
+          const dayElements = wrapperRef.current.querySelectorAll('.sx__list-day');
+          dayElements.forEach((dayElement) => {
+              _observer.observe(dayElement);
+          });
+          setIntersectionObserver(_observer);
+          return () => {
+              _observer.disconnect();
+          };
+      }, [daysWithEvents]);
+      hooks.useEffect(() => {
+          scrollOnDateSelection($app, wrapperRef);
+      }, [daysWithEvents, $app.datePickerState.selectedDate.value]);
+      const renderEventTimes = (event, dayDate) => {
+          const eventStartDate = dateFromDateTime(event.start);
+          const eventEndDate = dateFromDateTime(event.end);
+          const isFirstDay = eventStartDate === dayDate;
+          const isLastDay = eventEndDate === dayDate;
+          const isMultiDay = eventStartDate !== eventEndDate;
+          const timeOptions = {
+              hour: 'numeric',
+              minute: 'numeric',
+              hour12: $app.config.locale.value === 'en-US',
+          };
+          if (!isMultiDay) {
+              return (jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [jsxRuntime.jsx("div", { className: "sx__list-event-start-time", children: toJSDate(event.start).toLocaleTimeString($app.config.locale.value, timeOptions) }), event.end && (jsxRuntime.jsx("div", { className: "sx__list-event-end-time", children: toJSDate(event.end).toLocaleTimeString($app.config.locale.value, timeOptions) }))] }));
+          }
+          if (isFirstDay) {
+              return (jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [jsxRuntime.jsx("div", { className: "sx__list-event-start-time", children: toJSDate(event.start).toLocaleTimeString($app.config.locale.value, timeOptions) }), jsxRuntime.jsx("div", { className: "sx__list-event-arrow", children: "\u2192" })] }));
+          }
+          if (isLastDay) {
+              return (jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [jsxRuntime.jsx("div", { className: "sx__list-event-arrow", children: "\u2190" }), jsxRuntime.jsx("div", { className: "sx__list-event-end-time", children: toJSDate(event.end).toLocaleTimeString($app.config.locale.value, timeOptions) })] }));
+          }
+          return jsxRuntime.jsx("div", { className: "sx__list-event-arrow", children: "\u2194" });
+      };
+      const handleEventClick = (e, event) => {
+          setClickedEvent(e, event);
+          invokeOnEventClickCallback($app, event, e);
+      };
+      const handleEventDoubleClick = (e, event) => {
+          setClickedEvent(e, event);
+          invokeOnEventDoubleClickCallback($app, event, e);
+      };
+      const handleEventKeyDown = (e, event) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+              e.stopPropagation();
+              setClickedEvent(e, event);
+              invokeOnEventClickCallback($app, event, e);
+              nextTick(() => {
+                  focusModal($app);
+              });
+          }
+      };
+      return (jsxRuntime.jsx(AppContext.Provider, { value: $app, children: jsxRuntime.jsx("div", { id: id, className: "sx__list-wrapper", ref: wrapperRef, children: daysWithEvents.length === 0 ? (jsxRuntime.jsx("div", { className: "sx__list-no-events", children: $app.translate('No events') })) : (daysWithEvents.map((day) => (jsxRuntime.jsxs("div", { className: "sx__list-day", "data-date": day.date, children: [jsxRuntime.jsx("div", { className: "sx__list-day-header", children: jsxRuntime.jsx("div", { className: "sx__list-day-date", children: toJSDate(day.date).toLocaleDateString($app.config.locale.value, {
+                                  weekday: 'long',
+                                  year: 'numeric',
+                                  month: 'long',
+                                  day: 'numeric',
+                              }) }) }), jsxRuntime.jsx("div", { className: "sx__list-day-events", children: day.events.map((event) => (jsxRuntime.jsxs("div", { className: "sx__event sx__list-event", onClick: (e) => handleEventClick(e, event), onDblClick: (e) => handleEventDoubleClick(e, event), onKeyDown: (e) => handleEventKeyDown(e, event), tabIndex: 0, role: "button", children: [jsxRuntime.jsx("div", { className: `sx__list-event-color-line`, style: {
+                                          backgroundColor: `var(--sx-color-${event._color})`,
+                                      } }), jsxRuntime.jsxs("div", { className: "sx__list-event-content", children: [jsxRuntime.jsx("div", { className: "sx__list-event-title", children: event.title }), jsxRuntime.jsx("div", { className: "sx__list-event-times", children: renderEventTimes(event, day.date) })] })] }, event.id))) }), jsxRuntime.jsx("div", { className: "sx__list-day-margin" })] }, day.date)))) }) }));
+  };
+
+  const config = {
+      name: InternalViewName.List,
+      label: 'List',
+      setDateRange: setRangeForMonth,
+      Component: ListWrapper,
+      hasSmallScreenCompat: true,
+      hasWideScreenCompat: true,
+      backwardForwardFn: addMonths,
+      backwardForwardUnits: 1,
+  };
+  const viewList = createPreactView(config);
+  const createViewList = () => createPreactView(config);
+
+  exports.AppContext = AppContext;
   exports.CalendarApp = CalendarApp;
+  exports.DateGridDay = DateGridDay;
+  exports.TimeAxis = TimeAxis;
+  exports.TimeGridDay = TimeGridDay;
   exports.createCalendar = createCalendar;
   exports.createPreactView = createPreactView;
   exports.createViewDay = createViewDay;
+  exports.createViewList = createViewList;
   exports.createViewMonthAgenda = createViewMonthAgenda;
   exports.createViewMonthGrid = createViewMonthGrid;
   exports.createViewWeek = createViewWeek;
@@ -4661,11 +6242,13 @@
   exports.setRangeForDay = setRangeForDay;
   exports.setRangeForMonth = setRangeForMonth;
   exports.setRangeForWeek = setRangeForWeek;
+  exports.sortEventsForWeekView = sortEventsForWeekView;
   exports.toDateString = toDateString$1;
   exports.toDateTimeString = toDateTimeString;
   exports.toJSDate = toJSDate;
   exports.toTimeString = toTimeString;
   exports.viewDay = viewDay;
+  exports.viewList = viewList;
   exports.viewMonthAgenda = viewMonthAgenda;
   exports.viewMonthGrid = viewMonthGrid;
   exports.viewWeek = viewWeek;
