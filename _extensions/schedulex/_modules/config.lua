@@ -24,6 +24,54 @@ local function is_missing_event_value(value)
   return false
 end
 
+--- Accepted view names.
+local VIEWS = { "week", "day", "month-grid", "month-agenda" }
+
+--- Check that a value is a date (YYYY-MM-DD), optionally with a time (HH:MM).
+--- @param value any
+--- @param allow_time boolean
+--- @return boolean
+local function is_date(value, allow_time)
+  local text = utils.to_plain_string(value)
+  local month, day, rest = text:match("^%d%d%d%d%-(%d%d)%-(%d%d)(.*)$")
+  if not month then
+    return false
+  end
+
+  month, day = tonumber(month), tonumber(day)
+  if month < 1 or month > 12 or day < 1 or day > 31 then
+    return false
+  end
+  if rest == "" then
+    return true
+  end
+
+  local hour, minute = rest:match("^ (%d%d):(%d%d)$")
+  return allow_time and hour ~= nil and tonumber(hour) < 24 and tonumber(minute) < 60
+end
+
+--- Return a number when possible, otherwise the plain value.
+--- @param value any
+--- @return any
+local function to_number(value)
+  return tonumber(value) or utils.normalize_scalar(value)
+end
+
+--- Decode a JSON object from an inline argument. Tables are returned unchanged.
+--- @param value any
+--- @param name string
+--- @return table|nil, string|nil
+local function parse_object(value, name)
+  if type(value) == "string" then
+    local ok, decoded = pcall(pandoc.json.decode, value, false)
+    value = ok and decoded or nil
+  end
+  if type(value) ~= "table" then
+    return nil, string.format("Could not parse %s: expected YAML keys or an inline JSON object.", name)
+  end
+  return value, nil
+end
+
 --- Validate required event fields for a normalized event list.
 --- @param events table
 --- @param source string
@@ -46,6 +94,18 @@ local function validate_event_list(events, source)
         index,
         table.concat(missing, ", ")
       )
+    end
+
+    for _, key in ipairs({ "start", "end" }) do
+      if not is_date(event[key], true) then
+        return string.format(
+          "Could not parse %s: '%s' of event %d is '%s'. Use YYYY-MM-DD or YYYY-MM-DD HH:MM.",
+          source,
+          key,
+          index,
+          utils.to_plain_string(event[key])
+        )
+      end
     end
   end
 
@@ -116,19 +176,6 @@ local function infer_file_separator(path)
   return "\t"
 end
 
---- Convert view name to Schedule-X createView call name.
---- @param view string
---- @return string
-local function to_view_ctor(view)
-  if view == "month-grid" then
-    return "MonthGrid"
-  end
-  if view == "month-agenda" then
-    return "MonthAgenda"
-  end
-  return view:sub(1, 1):upper() .. view:sub(2)
-end
-
 --- Normalize arbitrary object keys to camelCase recursively.
 --- @param value any
 --- @return table|nil
@@ -150,29 +197,35 @@ local function normalize_object(value)
   return normalized
 end
 
---- Normalize calendars metadata to Schedule-X format.
---- @param calendars table|nil
---- @return table|nil
-local function normalize_calendars(calendars)
-  if type(calendars) ~= "table" then
-    return nil
+--- Read the colors of one theme. Missing colors come from the other theme,
+--- then from the default event color.
+--- @param calendar table
+--- @param theme string
+--- @param other string
+--- @return table
+local function theme_colors(calendar, theme, other)
+  local function color(name, default)
+    return utils.normalize_scalar(calendar[theme .. "-" .. name] or calendar[other .. "-" .. name] or default)
   end
 
+  return {
+    main = color("main", "var(--sx-color-primary)"),
+    container = color("container", "var(--sx-color-primary-container)"),
+    onContainer = color("on-container", "var(--sx-color-on-primary-container)"),
+  }
+end
+
+--- Normalize calendars metadata to Schedule-X format.
+--- @param calendars table
+--- @return table
+local function normalize_calendars(calendars)
   local normalized = {}
   for calendar_id, calendar in pairs(calendars) do
     if type(calendar) == "table" then
       normalized[calendar_id] = {
         colorName = utils.normalize_scalar(calendar["color-name"] or calendar.colorName or calendar_id),
-        lightColors = {
-          main = utils.normalize_scalar(calendar["light-main"]),
-          container = utils.normalize_scalar(calendar["light-container"]),
-          onContainer = utils.normalize_scalar(calendar["light-on-container"]),
-        },
-        darkColors = {
-          main = utils.normalize_scalar(calendar["dark-main"]),
-          container = utils.normalize_scalar(calendar["dark-container"]),
-          onContainer = utils.normalize_scalar(calendar["dark-on-container"]),
-        },
+        lightColors = theme_colors(calendar, "light", "dark"),
+        darkColors = theme_colors(calendar, "dark", "light"),
       }
     end
   end
@@ -180,33 +233,48 @@ local function normalize_calendars(calendars)
   return normalized
 end
 
---- Build JavaScript view constructor calls.
---- @param views any
---- @return string
-local function build_views_js(views)
-  local view_calls = {}
+--- Check a view name.
+--- @param view string
+--- @return string|nil
+local function validate_view(view)
+  for _, name in ipairs(VIEWS) do
+    if view == name then
+      return nil
+    end
+  end
+  return string.format("Unknown view '%s'. Use one of: %s.", view, table.concat(VIEWS, ", "))
+end
 
+--- Read view names from a list or a comma-separated string.
+--- @param views any
+--- @return table|nil, string|nil
+local function parse_views(views)
+  local names = {}
   if type(views) == "string" then
     for value in views:gmatch("[^,]+") do
-      local view = value:match("^%s*(.-)%s*$")
-      if view ~= "" then
-        table.insert(view_calls, "window.SXCalendar.createView" .. to_view_ctor(view) .. "()")
-      end
+      table.insert(names, value:match("^%s*(.-)%s*$"))
     end
   elseif type(views) == "table" then
     for _, value in ipairs(views) do
-      local view = utils.to_plain_string(value)
-      if view ~= "" then
-        table.insert(view_calls, "window.SXCalendar.createView" .. to_view_ctor(view) .. "()")
-      end
+      table.insert(names, utils.to_plain_string(value))
     end
   end
 
-  if #view_calls == 0 then
-    return "window.SXCalendar.createViewWeek()"
+  local result = {}
+  for _, name in ipairs(names) do
+    if name ~= "" then
+      local view_error = validate_view(name)
+      if view_error then
+        return nil, view_error
+      end
+      table.insert(result, name)
+    end
   end
 
-  return table.concat(view_calls, ", ")
+  if #result == 0 then
+    result = { "week" }
+  end
+  return result, nil
 end
 
 --- Resolve merged config from YAML metadata and shortcode kwargs.
@@ -214,11 +282,14 @@ end
 --- @param kwargs table
 --- @param body table
 --- @param meta table
---- @return table, string|nil
+--- @return table|nil, string|nil
 function M.resolve_config(args, kwargs, body, meta)
   local cfg_name = (args and args[1]) and utils.to_plain_string(args[1]) or nil
   local meta_source = (type(meta) == "table" and meta.schedulex and meta) or (type(body) == "table" and body.schedulex and body) or {}
   local meta_sx = utils.meta_to_lua(meta_source.schedulex or {})
+  if cfg_name and not meta_sx[cfg_name] and next(kwargs) == nil then
+    return nil, string.format("Could not find '%s' under 'schedulex' in the YAML metadata.", cfg_name)
+  end
   local yaml_cfg = (cfg_name and meta_sx[cfg_name]) or {}
 
   local cfg = {}
@@ -229,14 +300,29 @@ function M.resolve_config(args, kwargs, body, meta)
     cfg[utils.camel_case(key)] = utils.meta_to_lua(value)
   end
 
-  return cfg, cfg_name
+  return cfg, nil
 end
 
---- Build Schedule-X config properties as JS property lines.
+--- Build the Schedule-X config that is passed to the browser as JSON.
 --- @param cfg table
 --- @return table|nil, string|nil
-function M.build_config_props(cfg)
-  local views_js = build_views_js(cfg.views or "week")
+function M.build_config(cfg)
+  local config = {}
+
+  local views, views_error = parse_views(cfg.views)
+  if views_error then
+    return nil, views_error
+  end
+  config.views = views
+
+  if cfg.defaultView then
+    local default_view = utils.to_plain_string(cfg.defaultView)
+    local view_error = validate_view(default_view)
+    if view_error then
+      return nil, view_error
+    end
+    config.defaultView = default_view
+  end
 
   local events, events_error = parse_events_value(cfg.events)
   if events_error then
@@ -252,7 +338,7 @@ function M.build_config_props(cfg)
       return nil, file_error
     end
     local file_events = events_mod.normalize_events(raw_file_events)
-    local file_validation_error = validate_event_list(file_events, "events file")
+    local file_validation_error = validate_event_list(file_events, string.format("events file '%s'", file_path))
     if file_validation_error then
       return nil, file_validation_error
     end
@@ -260,65 +346,70 @@ function M.build_config_props(cfg)
       table.insert(events, event)
     end
   end
-
-  local props = {
-    "views: [" .. views_js .. "]",
-    "events: " .. utils.json_encode(events),
-  }
+  config.events = events
 
   if cfg.calendars then
-    table.insert(props, "calendars: " .. utils.json_encode(normalize_calendars(cfg.calendars)))
+    local calendars, calendars_error = parse_object(cfg.calendars, "calendars")
+    if calendars_error then
+      return nil, calendars_error
+    end
+    config.calendars = normalize_calendars(calendars)
   end
 
   local week_options = {}
-  if cfg.weekGridHeight then week_options.gridHeight = tonumber(cfg.weekGridHeight) or utils.normalize_scalar(cfg.weekGridHeight) end
-  if cfg.weekNDays then week_options.nDays = tonumber(cfg.weekNDays) or utils.normalize_scalar(cfg.weekNDays) end
-  if cfg.weekEventWidth then week_options.eventWidth = tonumber(cfg.weekEventWidth) or utils.normalize_scalar(cfg.weekEventWidth) end
-  if cfg.weekEventOverlap ~= nil then week_options.eventOverlap = utils.normalize_scalar(cfg.weekEventOverlap) end
-  if cfg.weekGridStep then week_options.gridStep = tonumber(cfg.weekGridStep) or utils.normalize_scalar(cfg.weekGridStep) end
-  if cfg.weekTimeAxisFormat then week_options.timeAxisFormatOptions = normalize_object(cfg.weekTimeAxisFormat) end
+  if cfg.weekGridHeight then week_options.gridHeight = to_number(cfg.weekGridHeight) end
+  if cfg.weekNDays then week_options.nDays = to_number(cfg.weekNDays) end
+  if cfg.weekEventWidth then week_options.eventWidth = to_number(cfg.weekEventWidth) end
+  if cfg.weekGridStep then week_options.gridStep = to_number(cfg.weekGridStep) end
+  week_options.eventOverlap = utils.parse_boolean(cfg.weekEventOverlap)
+  if cfg.weekTimeAxisFormat then
+    local axis_format, axis_error = parse_object(cfg.weekTimeAxisFormat, "week-time-axis-format")
+    if axis_error then
+      return nil, axis_error
+    end
+    week_options.timeAxisFormatOptions = normalize_object(axis_format)
+  end
   if next(week_options) then
-    table.insert(props, "weekOptions: " .. utils.json_encode(week_options))
+    config.weekOptions = week_options
   end
 
   if cfg.dayBoundariesStart or cfg.dayBoundariesEnd then
-    table.insert(props, "dayBoundaries: " .. utils.json_encode({
-      start = utils.normalize_scalar(cfg.dayBoundariesStart),
-      ["end"] = utils.normalize_scalar(cfg.dayBoundariesEnd),
-    }))
+    local boundaries = {}
+    for key, value in pairs({ start = cfg.dayBoundariesStart or "00:00", ["end"] = cfg.dayBoundariesEnd or "00:00" }) do
+      local text = utils.to_plain_string(value)
+      local hour = tonumber(text:match("^(%d%d):00$"))
+      if not hour or hour > 23 then
+        return nil, string.format("day-boundaries-%s is '%s'. Use a full hour, such as 08:00.", key, text)
+      end
+      boundaries[key] = text
+    end
+    config.dayBoundaries = boundaries
   end
 
-  local month_grid_options = {}
   if cfg.monthNEventsPerDay then
-    month_grid_options.nEventsPerDay = tonumber(cfg.monthNEventsPerDay) or utils.normalize_scalar(cfg.monthNEventsPerDay)
-  end
-  if next(month_grid_options) then
-    table.insert(props, "monthGridOptions: " .. utils.json_encode(month_grid_options))
+    config.monthGridOptions = { nEventsPerDay = to_number(cfg.monthNEventsPerDay) }
   end
 
-  if cfg.locale then table.insert(props, 'locale: "' .. utils.json_escape(utils.to_plain_string(cfg.locale)) .. '"') end
-  if cfg.timezone then table.insert(props, 'timezone: "' .. utils.json_escape(utils.to_plain_string(cfg.timezone)) .. '"') end
-  if cfg.selectedDate then table.insert(props, 'selectedDate: "' .. utils.json_escape(utils.to_plain_string(cfg.selectedDate)) .. '"') end
-  if cfg.defaultView then table.insert(props, 'defaultView: "' .. utils.json_escape(utils.to_plain_string(cfg.defaultView)) .. '"') end
-  if cfg.minDate then table.insert(props, 'minDate: "' .. utils.json_escape(utils.to_plain_string(cfg.minDate)) .. '"') end
-  if cfg.maxDate then table.insert(props, 'maxDate: "' .. utils.json_escape(utils.to_plain_string(cfg.maxDate)) .. '"') end
+  for name, value in pairs({ ["selected-date"] = cfg.selectedDate, ["min-date"] = cfg.minDate, ["max-date"] = cfg.maxDate }) do
+    if not is_date(value, false) then
+      return nil, string.format("%s is '%s'. Use the format YYYY-MM-DD.", name, utils.to_plain_string(value))
+    end
+    config[utils.camel_case(name)] = utils.to_plain_string(value)
+  end
 
-  local first_day = cfg.firstDayOfWeek and tonumber(cfg.firstDayOfWeek) or nil
-  if first_day then table.insert(props, "firstDayOfWeek: " .. first_day) end
+  if cfg.locale then config.locale = utils.to_plain_string(cfg.locale) end
+  if cfg.timezone then config.timezone = utils.to_plain_string(cfg.timezone) end
 
-  local is_dark = utils.parse_boolean(cfg.isDark)
-  if is_dark ~= nil then table.insert(props, "isDark: " .. tostring(is_dark)) end
+  -- Schedule-X counts from 0 (Sunday) to 6 (Saturday)
+  local first_day = tonumber(cfg.firstDayOfWeek)
+  if first_day then config.firstDayOfWeek = first_day == 7 and 0 or first_day end
 
-  local show_week_numbers = utils.parse_boolean(cfg.showWeekNumbers)
-  if show_week_numbers ~= nil then table.insert(props, "showWeekNumbers: " .. tostring(show_week_numbers)) end
+  config.isDark = utils.parse_boolean(cfg.isDark)
+  config.showWeekNumbers = utils.parse_boolean(cfg.showWeekNumbers)
+  config.isResponsive = utils.parse_boolean(cfg.isResponsive)
+  config.skipValidation = utils.parse_boolean(cfg.skipValidation)
 
-  local is_responsive = utils.parse_boolean(cfg.isResponsive)
-  if is_responsive ~= nil then table.insert(props, "isResponsive: " .. tostring(is_responsive)) end
-
-  local skip_validation = utils.parse_boolean(cfg.skipValidation)
-  if skip_validation ~= nil then table.insert(props, "skipValidation: " .. tostring(skip_validation)) end
-
-  return props, nil
+  return config, nil
 end
 
 return M

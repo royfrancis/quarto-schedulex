@@ -1,6 +1,11 @@
 /* Schedule-X Calendar Styles */
 
-.schedulex-container {
+/* Lighter lines than the Schedule-X theme */
+:root {
+  --sx-color-outline-variant: #ebecec;
+}
+
+.quarto-schedulex {
   width: 100%;
   height: 800px;
   max-height: 90vh;
@@ -8,78 +13,87 @@
   overflow: hidden;
 }
 
-/* Ensure calendar content fills the container */
-.schedulex-container .sx-calendar {
-  width: 100%;
-  height: 100%;
-}
-
-.schedulex-toolbar-hidden .sx__calendar-header {
+.quarto-schedulex-toolbar-hidden .sx__calendar-header {
   display: none;
 }
 
-.schedulex-tooltip-enabled .sx__time-grid-event,
-.schedulex-tooltip-enabled .sx__date-grid-event,
-.schedulex-tooltip-enabled .sx__month-grid-event,
-.schedulex-tooltip-enabled .sx__month-agenda-event {
+/* Keeps the arrows on one line when the toolbar is crowded */
+.quarto-schedulex .sx__forward-backward-navigation {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.quarto-schedulex-tooltip-enabled .sx__event {
   cursor: pointer;
 }
 
-.schedulex-tooltip-disabled .sx__time-grid-event,
-.schedulex-tooltip-disabled .sx__date-grid-event,
-.schedulex-tooltip-disabled .sx__month-grid-event,
-.schedulex-tooltip-disabled .sx__month-agenda-event {
+.quarto-schedulex-tooltip-disabled .sx__event {
   cursor: default;
 }
 
-/* .schedulex-container .sx__time-grid-event,
-.schedulex-container .sx__date-grid-event,
-.schedulex-container .sx__month-grid-event,
-.schedulex-container .sx__month-agenda-event {
-  margin-top: 2px !important;
-  margin-bottom: 2px !important;
-} */
+/* Small gap around events in the week and day views */
+.quarto-schedulex .sx__time-grid-event {
+  box-sizing: border-box;
+  padding: calc(var(--sx-spacing-padding1) + 1px);
+  border-inline-start-width: 5px !important;
+  clip-path: inset(1px round calc(var(--sx-rounding-extra-small) - 1px));
+}
 
-.schedulex-container .sx__time-grid-event.schedulex-event-before-now,
-.schedulex-container .sx__date-grid-event.schedulex-event-before-now,
-.schedulex-container .sx__month-grid-event.schedulex-event-before-now,
-.schedulex-container .sx__month-agenda-event.schedulex-event-before-now {
+/* The clipping would hide the focus outline */
+.quarto-schedulex .sx__time-grid-event:focus-visible {
+  clip-path: none;
+}
+
+.quarto-schedulex .sx__date-grid-day {
+  padding: 2px 0;
+}
+
+.quarto-schedulex .sx__event.quarto-schedulex-event-before-now {
   opacity: 0.5;
 }
 
-.schedulex-container .sx__event-modal-default {
+.quarto-schedulex .sx__event-modal-default {
   padding: var(--sx-spacing-padding4);
-  border-left: 5px solid var(--schedulex-event-modal-border-color, transparent);
+  border-left: 5px solid var(--quarto-schedulex-modal-border-color, transparent);
   overflow-y: auto;
 }
 
-.schedulex-container .sx__event-modal .sx__has-icon {
+.quarto-schedulex .sx__event-modal .sx__has-icon {
   margin-bottom: 0.05em;
 }
 
-.schedulex-container .sx__event-modal__title {
+.quarto-schedulex .sx__event-modal__title {
   font-size: var(--sx-font-small);
 }
 
-.schedulex-container .sx__event-modal__time,
-.schedulex-container .sx__event-modal__people,
-.schedulex-container .sx__event-modal__location,
-.schedulex-container .sx__event-modal__description {
+.quarto-schedulex .sx__event-modal__time,
+.quarto-schedulex .sx__event-modal__people,
+.quarto-schedulex .sx__event-modal__location,
+.quarto-schedulex .sx__event-modal__description {
   font-size: var(--sx-font-extra-small);
 }
 
-.schedulex-container .sx__event-modal .sx__has-icon:last-child {
+.quarto-schedulex .sx__event-modal .sx__has-icon:last-child {
   margin-bottom: 0;
+}
+
+/* Works on light and dark pages */
+.quarto-schedulex-error {
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(220, 53, 69, 0.45);
+  border-radius: 6px;
+  background-color: rgba(220, 53, 69, 0.12);
+  color: inherit;
 }
 
 /* Responsive adjustments for smaller screens */
 @media (max-width: 700px) {
-  .schedulex-container {
+  .quarto-schedulex {
     height: 600px;
   }
 }
 
-/* Ensure proper spacing when multiple calendars are on same page */
-.schedulex-container + .schedulex-container {
+/* Spacing when calendars follow each other; each one is followed by its script */
+.quarto-schedulex + script + .quarto-schedulex {
   margin-top: 2rem;
 }

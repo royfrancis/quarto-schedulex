@@ -88,14 +88,18 @@ local function render_schedulex(args, kwargs, body, meta)
     return render_mod.error_block(label_error, format)
   end
 
-  local cfg, _ = config_mod.resolve_config(args, kwargs, body, meta)
-  local props, config_error = config_mod.build_config_props(cfg)
+  local cfg, cfg_error = config_mod.resolve_config(args, kwargs, body, meta)
+  if cfg_error then
+    return render_mod.error_block(cfg_error, format)
+  end
+
+  local config, config_error = config_mod.build_config(cfg)
   if config_error then
     return render_mod.error_block(config_error, format)
   end
 
   local widget_id = unique_widget_id("schedulex-" .. label)
-  return render_mod.render_calendar(widget_id, props, cfg)
+  return render_mod.render_calendar(widget_id, config, cfg)
 end
 
 return {
