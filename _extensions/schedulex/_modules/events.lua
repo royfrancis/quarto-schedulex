@@ -110,6 +110,10 @@ end
 --- @param value string
 --- @return string
 function M.decode_separator(value)
+  -- Quarto trims a tab in YAML metadata, which leaves an empty value
+  if value == "" then
+    return "\t"
+  end
   if value == "\\t" then
     return "\t"
   end

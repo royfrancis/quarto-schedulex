@@ -32,12 +32,15 @@ end
 --- @param str string
 --- @return string
 function M.json_escape(str)
-  return str
+  return (str
     :gsub('\\', '\\\\')
     :gsub('"', '\\"')
     :gsub('\n', '\\n')
     :gsub('\r', '\\r')
     :gsub('\t', '\\t')
+    :gsub('%c', function(c) return string.format('\\u%04x', c:byte()) end)
+    -- The JSON is written into a script element, which "</script>" would end
+    :gsub('<', '\\u003c'))
 end
 
 --- Check whether a table is a dense numeric array.
