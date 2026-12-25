@@ -1,14 +1,15 @@
 ---
-title: "Schedule-X RevealJS Demo"
-subtitle: "Presentation mode support"
+title: Presentation
 format:
   revealjs:
-    smaller: true
-    scrollable: true
+    code-overflow: wrap
 schedulex:
   reveal-week:
-    views: ["week"]
     selected-date: "2024-01-15"
+    day-boundaries-start: "08:00"
+    day-boundaries-end: "14:00"
+    week-grid-height: 420
+    dim-past-events: false
     events:
       - id: 1
         title: "Opening"
@@ -16,11 +17,15 @@ schedulex:
         end: "2024-01-15 10:00"
       - id: 2
         title: "Roadmap"
-        start: "2024-01-15 10:30"
-        end: "2024-01-15 11:15"
+        start: "2024-01-16 10:30"
+        end: "2024-01-16 12:00"
   reveal-dark:
-    views: ["week"]
+    selected-date: "2024-01-15"
     is-dark: true
+    day-boundaries-start: "16:00"
+    day-boundaries-end: "22:00"
+    week-grid-height: 420
+    dim-past-events: false
     events:
       - id: 1
         title: "Night Session"
@@ -28,18 +33,18 @@ schedulex:
         end: "2024-01-15 20:30"
 ---
 
-## Slide 1: YAML week view
+## Week
 
 {{< schedulex reveal-week >}}
 
-## Slide 2: Dark mode
+## Dark mode {background-color="#191919"}
 
 {{< schedulex reveal-dark >}}
 
-## Slide 3: Inline config
+## Inline events
 
-{{< schedulex views="month-grid" selected-date="2024-01-15" height="500px" >}}
+{{< schedulex views="month-grid" selected-date="2024-01-15" height="500px" dim-past-events=false events='[{"id":1,"title":"Workshop","start":"2024-01-10","end":"2024-01-12"},{"id":2,"title":"Dinner","start":"2024-01-11 18:00","end":"2024-01-11 21:00"}]' >}}
 
-## Slide 4: File-based events
+## Events from a file
 
-{{< schedulex file="data/events.tsv" file-sep="\t" views="month-grid" selected-date="2024-01-15" height="500px" >}}
+{{< schedulex file="data/events.tsv" views="month-grid" selected-date="2024-01-15" height="500px" dim-past-events=false >}}

@@ -1,0 +1,21 @@
+id	title	start	end	location	description	calendar-id
+301	Workshop Kickoff	2026-04-20 09:00	2026-04-20 10:00	Main Hall	Welcome and overview of the week	session
+302	Python Basics	2026-04-20 10:30	2026-04-20 12:00	Room A	Introduction to Python programming	session
+303	Lab: Data Wrangling	2026-04-20 13:00	2026-04-20 15:00	Lab 1	Hands-on data manipulation exercises	lab
+304	Q&A Session	2026-04-20 15:30	2026-04-20 16:30	Room A	Open questions and discussion	support
+305	Statistics Refresher	2026-04-21 09:00	2026-04-21 10:30	Room B	Core statistical concepts	session
+306	R for Analysis	2026-04-21 11:00	2026-04-21 12:30	Room B	Data analysis with R	session
+307	Lab: Visualization	2026-04-21 13:30	2026-04-21 15:30	Lab 2	Creating effective visualizations	lab
+308	Mentor Clinic	2026-04-21 16:00	2026-04-21 17:00	Open Space	One-on-one mentoring	support
+309	Machine Learning Intro	2026-04-22 09:00	2026-04-22 10:30	Room C	Overview of ML concepts	session
+310	Feature Engineering	2026-04-22 11:00	2026-04-22 12:30	Room C	Building features from raw data	session
+311	Lab: Model Training	2026-04-22 13:30	2026-04-22 15:30	Lab 1	Train and evaluate models	lab
+312	Lightning Talks	2026-04-22 16:00	2026-04-22 17:00	Main Hall	Short presentations from participants	support
+313	Deep Learning Basics	2026-04-23 09:00	2026-04-23 10:30	Room D	Neural network fundamentals	session
+314	Computer Vision	2026-04-23 11:00	2026-04-23 12:30	Room D	Image recognition techniques	session
+315	Lab: Image Models	2026-04-23 13:30	2026-04-23 15:30	Lab 3	Build and test image classifiers	lab
+316	Project Coaching	2026-04-23 16:00	2026-04-23 17:00	Open Space	Guidance on capstone projects	support
+317	NLP Fundamentals	2026-04-24 09:00	2026-04-24 10:30	Room E	Text processing and analysis	session
+318	Reproducible Workflows	2026-04-24 11:00	2026-04-24 12:30	Room E	Best practices for reproducibility	session
+319	Capstone Sprint	2026-04-24 13:30	2026-04-24 16:00	Lab 2	Work on final projects	lab
+320	Closing Session	2026-04-24 16:15	2026-04-24 17:00	Main Hall	Wrap-up and certificates	support

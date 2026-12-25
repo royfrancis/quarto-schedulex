@@ -1,0 +1,570 @@
+---
+title: Playground
+subtitle: Try out the extension options interactively
+format:
+  html:
+    page-layout: full
+    toc: false
+resources:
+  - data
+execute:
+  echo: false
+  warning: false
+  error: false
+---
+
+<script src="https://cdn.jsdelivr.net/npm/htl@0.3.1/dist/htl.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@observablehq/inputs@0.12/dist/inputs.min.js"></script>
+
+<style>
+.pg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+.pg-controls,
+.pg-output {
+  min-width: 0;
+}
+
+/* Dark checkboxes and date pickers */
+.quarto-dark .pg-controls {
+  color-scheme: dark;
+}
+
+/* Labels sit above the inputs, so that long option names fit */
+.pg-controls form[class] {
+  flex-wrap: wrap;
+  width: 100%;
+  min-height: 0;
+  margin: 0 0 0.75rem;
+  font-family: inherit;
+}
+
+.pg-controls form[class] label {
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--bs-body-color);
+}
+
+.pg-controls form[class] > label {
+  width: 100%;
+  margin: 0;
+  padding: 0 0 0.25rem;
+}
+
+/* Toggles have the checkbox first, then the name */
+.pg-controls form[class*="-toggle"] {
+  flex-flow: row-reverse nowrap;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.pg-controls form[class*="-toggle"] > label {
+  width: auto;
+  align-self: center;
+  padding: 0;
+}
+
+.pg-controls :is(select, textarea, input:is([type="text"], [type="number"], [type="date"])) {
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--bs-body-color);
+  background-color: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-sm);
+  padding: 0.25rem 0.5rem;
+}
+
+.pg-controls :is(select, textarea, input:is([type="text"], [type="number"], [type="date"])):focus {
+  border-color: var(--bs-primary);
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.25);
+}
+
+.pg-controls :is(input[type="checkbox"], input[type="radio"]) {
+  flex-shrink: 0;
+  accent-color: var(--bs-primary);
+}
+
+.pg-controls input[type="range"] {
+  appearance: none;
+  height: 1rem;
+  background: transparent;
+}
+
+.pg-controls input[type="range"]::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  background: var(--bs-border-color);
+  border-radius: 1rem;
+}
+
+.pg-controls input[type="range"]::-moz-range-track {
+  height: 0.5rem;
+  background: var(--bs-border-color);
+  border-radius: 1rem;
+}
+
+.pg-controls input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: -0.25rem;
+  background: var(--bs-primary);
+  border-radius: 1rem;
+}
+
+.pg-controls input[type="range"]::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  background: var(--bs-primary);
+  border: 0;
+  border-radius: 1rem;
+}
+
+.pg-controls details {
+  margin-bottom: 1rem;
+}
+
+.pg-controls summary {
+  margin-bottom: 0.5rem;
+  color: var(--bs-body-color);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form-note {
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+  margin: 0.5rem 0 1.25rem;
+}
+
+.snippet {
+  max-height: 20rem;
+  margin-top: 0.75rem;
+  overflow: auto;
+}
+
+@media (min-width: 1151px) {
+  .pg-grid {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+
+  /* Stays below the navbar and scrolls on its own */
+  .pg-controls {
+    position: sticky;
+    top: 4.75rem;
+    align-self: start;
+    max-height: calc(100vh - 5.5rem);
+    /* Room for the scrollbar and the outline of the selected input */
+    margin-left: -0.25rem;
+    padding: 0 0.5rem 0.25rem 0.25rem;
+    overflow: auto;
+  }
+}
+</style>
+
+::: {style="display:none"}
+{{< schedulex views="week" >}}
+:::
+
+::: {.pg-grid}
+::: {.pg-controls}
+```{ojs}
+Inputs = window.Inputs
+```
+
+<details open><summary>Events</summary>
+
+```{ojs}
+viewof file = Inputs.select([
+  "data/events.csv",
+  "data/events.tsv",
+  "data/schedule.csv",
+  "data/workshop-week.tsv",
+  "data/events-long-labels.csv",
+  "data/people-quoted.csv",
+  "data/people-mixed.csv",
+  "data/bad-empty.tsv",
+  "data/bad-missing-id.tsv",
+  "data/bad-missing-start.csv",
+  "data/bad-multiple-row-errors.csv",
+  "data/bad-no-header.tsv"
+], {label: "file"})
+
+viewof fileSep = Inputs.select(["", "\\t", ",", ";"], {
+  label: "file-sep",
+  format: (d) => d || "From the file name"
+})
+
+viewof useCategories = Inputs.toggle({
+  label: "category colors",
+  value: true
+})
+```
+
+</details>
+
+<details open><summary>Views and dates</summary>
+
+```{ojs}
+viewof views = Inputs.checkbox(["week", "day", "month-grid", "month-agenda"], {
+  label: "views",
+  value: ["week", "day", "month-grid"]
+})
+```
+
+```{ojs}
+viewof defaultView = Inputs.select(["", ...views], {
+  label: "default-view",
+  format: (d) => d || "First view"
+})
+```
+
+```{ojs}
+// Starts at the first event of the file
+viewof selectedDate = Inputs.text({label: "selected-date", type: "date", value: firstDate})
+```
+
+```{ojs}
+viewof minDate = Inputs.text({label: "min-date", type: "date"})
+
+viewof maxDate = Inputs.text({label: "max-date", type: "date"})
+
+viewof firstDay = Inputs.select([1, 2, 3, 4, 5, 6, 7], {
+  label: "first-day-of-week",
+  value: 1,
+  format: (d) => ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][d - 1]
+})
+```
+
+</details>
+
+<details open><summary>Display</summary>
+
+```{ojs}
+viewof height = Inputs.range([360, 1200], {label: "height (px)", value: 640, step: 20})
+
+viewof locale = Inputs.select(["en-US", "en-GB", "de-DE", "es-ES", "fr-FR", "it-IT", "ja-JP", "nl-NL", "pl-PL", "pt-BR", "sv-SE", "zh-CN"], {
+  label: "locale",
+  value: "en-US"
+})
+
+viewof isDark = Inputs.select(["", "true", "false"], {
+  label: "is-dark",
+  format: (d) => d || "Follow the page"
+})
+
+viewof showWeekNumbers = Inputs.toggle({label: "show-week-numbers", value: false})
+
+viewof toolbar = Inputs.toggle({label: "toolbar", value: true})
+
+viewof tooltip = Inputs.toggle({label: "tooltip", value: true})
+
+viewof dimPastEvents = Inputs.toggle({label: "dim-past-events", value: false})
+```
+
+</details>
+
+<details><summary>Week, day and month views</summary>
+
+```{ojs}
+viewof dayStart = Inputs.range([0, 23], {label: "day-boundaries-start (hour)", value: 7, step: 1})
+
+viewof dayEnd = Inputs.range([0, 23], {label: "day-boundaries-end (hour)", value: 21, step: 1})
+
+viewof gridHeight = Inputs.range([300, 4000], {label: "week-grid-height (px)", value: 1120, step: 20})
+
+viewof gridStep = Inputs.select([15, 30, 60, 120, 180], {label: "week-grid-step (minutes)", value: 60})
+
+viewof nDays = Inputs.range([1, 7], {label: "week-n-days", value: 7, step: 1})
+
+viewof eventWidth = Inputs.range([10, 100], {label: "week-event-width (%)", value: 95, step: 1})
+
+viewof eventOverlap = Inputs.toggle({label: "week-event-overlap", value: true})
+
+viewof nEvents = Inputs.range([1, 12], {label: "month-n-events-per-day", value: 8, step: 1})
+```
+
+</details>
+
+<details open><summary>Code</summary>
+
+```{ojs}
+viewof codeMode = Inputs.radio(["YAML", "Inline"], {
+  label: "Show the code as",
+  value: "YAML"
+})
+```
+
+</details>
+:::
+
+::: {.pg-output}
+```{ojs}
+preview = {
+  const frame = document.createElement("div")
+  frame.id = "preview-frame"
+  if (fileResult.error) {
+    const box = document.createElement("div")
+    const label = document.createElement("strong")
+    box.className = "quarto-schedulex-error"
+    label.textContent = "Schedule-X Error:"
+    box.append(label, ` ${fileResult.error}`)
+    frame.append(box)
+    return frame
+  }
+
+  const calendar = document.createElement("div")
+  calendar.id = "schedulex-playground"
+  calendar.className = "quarto-schedulex"
+  calendar.classList.add(`quarto-schedulex-tooltip-${tooltip ? "enabled" : "disabled"}`)
+  if (!toolbar) calendar.classList.add("quarto-schedulex-toolbar-hidden")
+  const hours = (dayEnd - dayStart + 24) % 24 || 24
+  calendar.style.height = calendar.style.maxHeight = `${height}px`
+  calendar.style.setProperty("--sx-week-grid-height", `${gridHeight}px`)
+  calendar.style.setProperty("--sx-week-grid-hour-height", `${gridHeight / hours}px`)
+  frame.append(calendar)
+
+  const config = {
+    views: views.length ? views : ["week"],
+    events: events.map(({"calendar-id": calendarId, ...event}) => calendarId ? {...event, calendarId} : event),
+    firstDayOfWeek: firstDay % 7,
+    locale,
+    showWeekNumbers,
+    dayBoundaries: {start: hourText(dayStart), end: hourText(dayEnd)},
+    weekOptions: {gridHeight, gridStep, nDays, eventWidth, eventOverlap},
+    monthGridOptions: {nEventsPerDay: nEvents}
+  }
+  if (defaultView) config.defaultView = defaultView
+  if (selectedDate) config.selectedDate = selectedDate
+  if (minDate) config.minDate = minDate
+  if (maxDate) config.maxDate = maxDate
+  if (isDark) config.isDark = isDark === "true"
+  if (hasCategories) {
+    config.calendars = Object.fromEntries(Object.entries(categories).map(([name, colors]) => [name, {
+      colorName: name,
+      lightColors: {main: colors["light-main"], container: colors["light-container"], onContainer: colors["light-on-container"]},
+      darkColors: {main: colors["dark-main"], container: colors["dark-container"], onContainer: colors["dark-on-container"]}
+    }]))
+  }
+
+  // The element must be on the page before the calendar is rendered
+  let destroy = null
+  const timer = setTimeout(() => {
+    if (calendar.isConnected) destroy = window.QuartoSchedulex.mount(calendar.id, config, {tooltip, dimPastEvents})
+  }, 0)
+  invalidation.then(() => {
+    clearTimeout(timer)
+    if (destroy) destroy()
+  })
+  return frame
+}
+```
+
+```{ojs}
+note = {
+  const p = document.createElement("p")
+  p.className = "form-note"
+  p.textContent = fileResult.error
+    ? "The extension shows the same message."
+    : `${events.length} events from ${file}`
+  return p
+}
+```
+
+<h2 class="fs-5">Code</h2>
+
+```{ojs}
+snippetText = {
+  const open = "{{" + "<", close = ">" + "}}"
+  const settings = [["file", file]]
+  const add = (name, value, standard) => {
+    if (value !== standard) settings.push([name, value])
+  }
+  add("file-sep", fileSep, "")
+  settings.push(["views", views.length ? views : ["week"]])
+  add("default-view", defaultView, "")
+  add("selected-date", selectedDate, "")
+  add("min-date", minDate, "")
+  add("max-date", maxDate, "")
+  add("first-day-of-week", firstDay, 1)
+  add("height", `${height}px`, "800px")
+  add("locale", locale, "en-US")
+  if (isDark) settings.push(["is-dark", isDark === "true"])
+  add("show-week-numbers", showWeekNumbers, false)
+  add("toolbar", toolbar, true)
+  add("tooltip", tooltip, true)
+  add("dim-past-events", dimPastEvents, true)
+  add("day-boundaries-start", hourText(dayStart), "00:00")
+  add("day-boundaries-end", hourText(dayEnd), "00:00")
+  add("week-grid-height", gridHeight, 2500)
+  add("week-grid-step", gridStep, 60)
+  add("week-n-days", nDays, 7)
+  add("week-event-width", eventWidth, 95)
+  add("week-event-overlap", eventOverlap, true)
+  add("month-n-events-per-day", nEvents, 8)
+
+  if (codeMode === "Inline") {
+    const args = settings.map(([name, value]) => `${name}="${value}"`)
+    if (hasCategories) args.push(`calendars='${JSON.stringify(categories)}'`)
+    return [open, "schedulex", ...args, close].join(" ")
+  }
+
+  const lines = ["---", "schedulex:", "  calendar-1:"]
+  settings.forEach(([name, value]) => lines.push(`    ${name}: ${JSON.stringify(value)}`))
+  if (hasCategories) {
+    lines.push("    calendars:")
+    Object.entries(categories).forEach(([name, colors]) => {
+      lines.push(`      ${name}:`)
+      Object.entries(colors).forEach(([key, value]) => lines.push(`        ${key}: ${JSON.stringify(value)}`))
+    })
+  }
+  lines.push("---", "", [open, "schedulex", "calendar-1", close].join(" "))
+  return lines.join("\n")
+}
+
+snippet = {
+  const pre = document.createElement("pre")
+  pre.className = "snippet"
+  const code = document.createElement("code")
+  code.textContent = snippetText
+  pre.appendChild(code)
+  const button = document.createElement("button")
+  button.className = "btn btn-sm btn-outline-primary"
+  button.textContent = "Copy"
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(snippetText)
+      button.textContent = "Copied"
+    } catch (e) {
+      button.textContent = "Copy failed"
+    }
+    setTimeout(() => (button.textContent = "Copy"), 1500)
+  }
+  const wrap = document.createElement("div")
+  wrap.append(button, pre)
+  return wrap
+}
+```
+
+See the [data folder](https://github.com/royfrancis/quarto-schedulex/tree/main/data) for the files, and [Usage](usage.qmd) for events in YAML or in the shortcode.
+
+```{ojs}
+hourText = (hour) => `${String(hour).padStart(2, "0")}:00`
+```
+
+```{ojs}
+firstDate = events.map((event) => event.start.slice(0, 10)).sort()[0] || ""
+```
+
+```{ojs}
+categoryColors = ({
+  work: ["#f91c45", "#ffd2dc", "#59000d", "#ffc0cc", "#a24258", "#ffdee6"],
+  personal: ["#f9d71c", "#fff5aa", "#594800", "#fff5c0", "#a29742", "#fff5de"],
+  session: ["#C2E8F6", "#EAF7FC", "#1E3D48", "#D7F0F9", "#5C8FA5", "#F5FCFF"],
+  free: ["#FFF5DB", "#FFFAEE", "#4A3D1C", "#FFF8E6", "#A98F4F", "#FFFEFA"],
+  extra: ["#BCBEEB", "#E8E9F8", "#31335A", "#D5D6F1", "#686AA8", "#F9F9FF"],
+  lab: ["#7CC48D", "#E4F5E8", "#1F4A2B", "#C9ECD1", "#4D8A5C", "#F3FCF5"],
+  support: ["#BCBEEB", "#E8E9F8", "#31335A", "#D5D6F1", "#686AA8", "#F9F9FF"]
+})
+
+// Only the categories in the file
+categories = {
+  const parts = ["light-main", "light-container", "light-on-container", "dark-main", "dark-container", "dark-on-container"]
+  const names = [...new Set(events.map((event) => event["calendar-id"]))].filter((name) => name in categoryColors)
+  return Object.fromEntries(names.map((name) => [
+    name,
+    {"color-name": name, ...Object.fromEntries(parts.map((part, i) => [part, categoryColors[name][i]]))}
+  ]))
+}
+
+hasCategories = useCategories && Object.keys(categories).length > 0
+```
+
+```{ojs}
+// Same rules as the extension: cells in quotes can contain the separator
+splitRow = (line, separator) => {
+  const cells = []
+  let i = 0
+  while (true) {
+    let text = ""
+    const quoted = line[i] === '"'
+    if (quoted) {
+      for (i++; i < line.length; i++) {
+        if (line[i] !== '"') text += line[i]
+        else if (line[i + 1] === '"') text += line[i++]
+        else { i++; break }
+      }
+    } else {
+      const end = line.indexOf(separator, i)
+      text = line.slice(i, end < 0 ? line.length : end)
+      i += text.length
+    }
+    cells.push({text: text.trim(), quoted})
+    if (!line.startsWith(separator, i)) return cells
+    i += separator.length
+  }
+}
+```
+
+```{ojs}
+// Reads events and checks them in the same order, with the same messages, as the extension
+readEvents = (text, path, separator) => {
+  const fail = (message) => ({events: [], error: `Could not parse events file '${path}': ${message}`})
+  const lines = text.split(/\r?\n/).filter((line) => line)
+  if (!lines.length) return fail("file is empty.")
+
+  const headers = splitRow(lines[0], separator).map((cell) => cell.text)
+  const names = headers.map((name) => name.toLowerCase().replace(/_/g, "-").replace(/\s+/g, ""))
+  for (let i = 0; i < names.length; i++) {
+    if (!names[i]) return fail(`header column ${i + 1} is blank.`)
+    if (names.indexOf(names[i]) < i) return fail(`duplicate header '${headers[i]}'.`)
+  }
+  const missingColumns = ["end", "id", "start"].filter((name) => !names.includes(name))
+  if (missingColumns.length) {
+    return fail(`missing required column(s): ${missingColumns.join(", ")}. Check file-sep and header names.`)
+  }
+
+  const rows = lines.slice(1).map((line) => splitRow(line, separator))
+  const people = rows.map((row) => row[names.indexOf("people")]).filter((cell) => cell && cell.text)
+  const splitPeople = people.every((cell) => cell.quoted)
+  const known = ["id", "title", "start", "end", "description", "location", "people", "calendar-id"]
+  const events = rows.map((row) => {
+    const event = {}
+    names.forEach((name, i) => {
+      if (!known.includes(name) || !row[i] || !row[i].text) return
+      event[name] = name !== "people" ? row[i].text
+        : splitPeople ? row[i].text.split(",").map((person) => person.trim()).filter((person) => person)
+        : [row[i].text]
+    })
+    return event
+  })
+
+  for (let i = 0; i < events.length; i++) {
+    const missing = ["id", "start", "end"].filter((name) => !events[i][name])
+    if (missing.length) return fail(`event ${i + 1} is missing required field(s): ${missing.join(", ")}.`)
+    for (const name of ["start", "end"]) {
+      if (!/^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$/.test(events[i][name])) {
+        return fail(`'${name}' of event ${i + 1} is '${events[i][name]}'. Use YYYY-MM-DD or YYYY-MM-DD HH:MM.`)
+      }
+    }
+  }
+  return {events, error: ""}
+}
+```
+
+```{ojs}
+fileResult = {
+  const response = await fetch(file)
+  if (!response.ok) return {events: [], error: `Could not read events file '${file}'.`}
+  const separator = fileSep === "\\t" ? "\t" : fileSep || (file.endsWith(".csv") ? "," : "\t")
+  return readEvents(await response.text(), file, separator)
+}
+
+events = fileResult.events
+```
+
+:::
+:::

@@ -1,0 +1,402 @@
+---
+title: Test Inline
+format:
+  html:
+    code-overflow: wrap
+    number-sections: true
+---
+
+## Options
+
+Tests for calendars that are set up with shortcode arguments only. Each one tests a single option.
+
+### Base case (reference)
+
+{{< schedulex views="week" selected-date="2024-01-15" events='[{"id":"base-1","title":"Base Event","start":"2024-01-15 09:00","end":"2024-01-15 10:00"}]' >}}
+
+### Positional label
+
+{{< schedulex inline-positional-label views="week" selected-date="2024-01-15" events='[{"id":"pos-1","title":"Positional Label","start":"2024-01-15 09:00","end":"2024-01-15 10:00"}]' >}}
+
+### label
+
+{{< schedulex label="inline-label-kwarg" views="week" selected-date="2024-01-15" events='[{"id":"lbl-1","title":"Named Label","start":"2024-01-15 10:00","end":"2024-01-15 11:00"}]' >}}
+
+### views
+
+{{< schedulex views="week,day,month-grid,month-agenda" selected-date="2024-01-15" events='[{"id":"views-1","title":"Views Parameter","start":"2024-01-15 11:00","end":"2024-01-15 12:00"}]' >}}
+
+### events
+
+{{< schedulex views="week" selected-date="2024-01-15" events='[{"id":"events-1","title":"Events Parameter","start":"2024-01-15 12:00","end":"2024-01-15 13:00"},{"id":"events-2","title":"Events Parameter 2","start":"2024-01-16 09:30","end":"2024-01-16 10:30"}]' >}}
+
+### file
+
+{{< schedulex views="week" selected-date="2024-01-15" file="data/events.csv" >}}
+
+### file-sep
+
+{{< schedulex views="week" selected-date="2024-01-15" file="data/events.tsv" file-sep="\t" >}}
+
+### calendars
+
+{{< schedulex views="week" selected-date="2024-01-15" calendars='{"personal":{"color-name":"personal","light-main":"#f9d71c","light-container":"#fff5aa","light-on-container":"#594800"},"work":{"color-name":"work","light-main":"#f91c45","light-container":"#ffd2dc","light-on-container":"#59000d"}}' events='[{"id":"cal-1","title":"Personal Calendar","start":"2024-01-15 13:00","end":"2024-01-15 14:00","calendar-id":"personal"},{"id":"cal-2","title":"Work Calendar","start":"2024-01-15 15:00","end":"2024-01-15 16:00","calendar-id":"work"}]' >}}
+
+### week-grid-height
+
+{{< schedulex views="week" selected-date="2024-01-15" week-grid-height="1800" events='[{"id":"wgh-1","title":"Week Grid Height","start":"2024-01-15 08:00","end":"2024-01-15 09:00"}]' >}}
+
+### week-n-days
+
+{{< schedulex views="week" selected-date="2024-01-15" week-n-days="5" events='[{"id":"wnd-1","title":"Week N Days","start":"2024-01-15 09:00","end":"2024-01-15 10:00"}]' >}}
+
+### week-event-width
+
+{{< schedulex views="week" selected-date="2024-01-15" week-event-width="90" events='[{"id":"wew-1","title":"Week Event Width","start":"2024-01-15 10:00","end":"2024-01-15 11:30"}]' >}}
+
+### week-event-overlap
+
+{{< schedulex views="week" selected-date="2024-01-15" week-event-overlap="false" events='[{"id":"weo-1","title":"Overlap A","start":"2024-01-15 11:00","end":"2024-01-15 13:00"},{"id":"weo-2","title":"Overlap B","start":"2024-01-15 11:30","end":"2024-01-15 12:30"}]' >}}
+
+### week-grid-step
+
+{{< schedulex views="week" selected-date="2024-01-15" week-grid-step="30" events='[{"id":"wgs-1","title":"Week Grid Step","start":"2024-01-15 13:30","end":"2024-01-15 14:00"}]' >}}
+
+### week-time-axis-format
+
+{{< schedulex views="week" selected-date="2024-01-15" week-time-axis-format='{"hour":"2-digit","minute":"2-digit"}' events='[{"id":"wtaf-1","title":"Week Time Axis","start":"2024-01-15 14:00","end":"2024-01-15 15:00"}]' >}}
+
+### day-boundaries-start
+
+{{< schedulex views="week,day" selected-date="2024-01-15" day-boundaries-start="08:00" events='[{"id":"dbs-1","title":"Day Start","start":"2024-01-15 08:30","end":"2024-01-15 09:30"}]' >}}
+
+### day-boundaries-end
+
+{{< schedulex views="week,day" selected-date="2024-01-15" day-boundaries-end="18:00" events='[{"id":"dbe-1","title":"Day End","start":"2024-01-15 17:00","end":"2024-01-15 17:30"}]' >}}
+
+### month-n-events-per-day
+
+{{< schedulex views="month-grid" selected-date="2024-01-15" month-n-events-per-day="2" events='[{"id":"mne-1","title":"Month Limit 1","start":"2024-01-15","end":"2024-01-15"},{"id":"mne-2","title":"Month Limit 2","start":"2024-01-15","end":"2024-01-15"},{"id":"mne-3","title":"Month Limit 3","start":"2024-01-15","end":"2024-01-15"}]' >}}
+
+### locale
+
+{{< schedulex views="week" selected-date="2024-01-15" locale="sv-SE" events='[{"id":"loc-1","title":"Locale","start":"2024-01-15 09:00","end":"2024-01-15 10:00"}]' >}}
+
+### timezone
+
+{{< schedulex views="week" selected-date="2024-01-15" timezone="America/New_York" events='[{"id":"tz-1","title":"Timezone","start":"2024-01-15 09:00","end":"2024-01-15 10:00"}]' >}}
+
+### selected-date
+
+{{< schedulex views="week" selected-date="2024-01-17" events='[{"id":"sd-1","title":"Selected Date","start":"2024-01-17 09:00","end":"2024-01-17 10:00"}]' >}}
+
+### default-view
+
+{{< schedulex views="week,day" default-view="day" selected-date="2024-01-15" events='[{"id":"dv-1","title":"Default View","start":"2024-01-15 10:00","end":"2024-01-15 11:00"}]' >}}
+
+### min-date
+
+{{< schedulex views="month-grid" selected-date="2024-01-15" min-date="2024-01-10" events='[{"id":"min-1","title":"Min Date","start":"2024-01-12","end":"2024-01-12"}]' >}}
+
+### max-date
+
+{{< schedulex views="month-grid" selected-date="2024-01-15" max-date="2024-01-20" events='[{"id":"max-1","title":"Max Date","start":"2024-01-18","end":"2024-01-18"}]' >}}
+
+### first-day-of-week
+
+{{< schedulex views="week" selected-date="2024-01-15" first-day-of-week="1" events='[{"id":"fdow-1","title":"First Day Of Week","start":"2024-01-15 09:00","end":"2024-01-15 10:00"}]' >}}
+
+### is-dark
+
+{{< schedulex views="week" selected-date="2024-01-15" is-dark="true" events='[{"id":"dark-1","title":"Dark Mode","start":"2024-01-15 19:00","end":"2024-01-15 20:00"}]' >}}
+
+### show-week-numbers
+
+{{< schedulex views="month-grid" selected-date="2024-01-15" show-week-numbers="true" events='[{"id":"swn-1","title":"Week Numbers","start":"2024-01-15","end":"2024-01-15"}]' >}}
+
+### is-responsive
+
+{{< schedulex views="week" selected-date="2024-01-15" is-responsive="false" events='[{"id":"resp-1","title":"Responsive Toggle","start":"2024-01-15 11:00","end":"2024-01-15 12:00"}]' >}}
+
+### skip-validation
+
+{{< schedulex views="week" selected-date="2024-01-15" skip-validation="true" events='[{"id":"skip-1","title":"Skip Validation","start":"2024-01-15 12:00","end":"2024-01-15 13:00"}]' >}}
+
+### toolbar
+
+{{< schedulex views="week" selected-date="2024-01-15" toolbar="false" events='[{"id":"tb-1","title":"Toolbar Hidden","start":"2024-01-15 13:00","end":"2024-01-15 14:00"}]' >}}
+
+### tooltip
+
+{{< schedulex views="week" selected-date="2024-01-15" tooltip="false" events='[{"id":"tip-1","title":"Tooltip Disabled","start":"2024-01-15 14:00","end":"2024-01-15 15:00"}]' >}}
+
+### dim-past-events
+
+{{< schedulex views="week" selected-date="2024-01-15" dim-past-events="false" events='[{"id":"dim-1","title":"No Dimming","start":"2024-01-15 08:00","end":"2024-01-15 09:00"}]' >}}
+
+### width
+
+{{< schedulex views="week" selected-date="2024-01-15" width="80%" events='[{"id":"wid-1","title":"Custom Width","start":"2024-01-15 09:30","end":"2024-01-15 10:30"}]' >}}
+
+### height
+
+{{< schedulex views="week" selected-date="2024-01-15" height="640px" events='[{"id":"hgt-1","title":"Custom Height","start":"2024-01-15 10:30","end":"2024-01-15 11:30"}]' >}}
+
+## Views
+
+### Mixed views
+
+The month view is shown first.
+
+```markdown
+{{{< schedulex views="week,month-grid" default-view="month-grid" selected-date="2024-01-15" width="85%" height="520px" events='[{"id":1,"title":"Event","start":"2024-01-15 09:00","end":"2024-01-15 10:00"}]' >}}}
+```
+
+{{< schedulex views="week,month-grid" default-view="month-grid" selected-date="2024-01-15" width="85%" height="520px" events='[{"id":1,"title":"Event","start":"2024-01-15 09:00","end":"2024-01-15 10:00"}]' >}}
+
+### Month agenda only
+
+
+```markdown
+{{{< schedulex views="month-agenda" selected-date="2024-01-15" show-week-numbers=true height="520px" events='[{"id":1,"title":"Event","start":"2024-01-15 09:00","end":"2024-01-15 10:00"}]' >}}}
+```
+
+{{< schedulex views="month-agenda" selected-date="2024-01-15" show-week-numbers=true height="520px" events='[{"id":1,"title":"Event","start":"2024-01-15 09:00","end":"2024-01-15 10:00"}]' >}}
+
+### ISO week numbers
+
+The weeks are 53, 1, 2, 3 and 4.
+
+```markdown
+{{{< schedulex views="month-grid" selected-date="2027-01-15" show-week-numbers=true height="520px" >}}}
+```
+
+{{< schedulex views="month-grid" selected-date="2027-01-15" show-week-numbers=true height="520px" >}}
+
+This is week 10.
+
+```markdown
+{{{< schedulex views="week" selected-date="2027-03-08" show-week-numbers=true height="520px" >}}}
+```
+
+{{< schedulex views="week" selected-date="2027-03-08" show-week-numbers=true height="520px" >}}
+
+### In a tab
+
+The second tab shows a week, also on wide screens.
+
+::: {.panel-tabset}
+#### First
+
+Text
+
+#### Second
+
+{{< schedulex views="week,day" selected-date="2024-01-15" height="520px" events='[{"id":1,"title":"Event","start":"2024-01-15 01:00","end":"2024-01-15 02:00"}]' >}}
+:::
+
+## Events
+
+### File and inline events
+
+Shows the two inline events and the three events of the file.
+
+```markdown
+{{{< schedulex views="week" selected-date="2024-01-15" height="520px" events='[{"id":"json-1","title":"Inline Planning","start":"2024-01-15 08:30","end":"2024-01-15 09:00","location":"War Room"},{"id":"json-2","title":"Inline Debrief","start":"2024-01-15 17:30","end":"2024-01-15 18:00","location":"HQ"}]' file="data/events.csv" >}}}
+```
+
+{{< schedulex views="week" selected-date="2024-01-15" height="520px" events='[{"id":"json-1","title":"Inline Planning","start":"2024-01-15 08:30","end":"2024-01-15 09:00","location":"War Room"},{"id":"json-2","title":"Inline Debrief","start":"2024-01-15 17:30","end":"2024-01-15 18:00","location":"HQ"}]' file="data/events.csv" >}}
+
+### Several people, all quoted in the file
+
+The names are separate people.
+
+```markdown
+{{{< schedulex views="week" selected-date="2024-01-15" height="520px" file="data/people-quoted.csv" >}}}
+```
+
+{{< schedulex views="week" selected-date="2024-01-15" height="520px" file="data/people-quoted.csv" >}}
+
+### Several people, some quoted in the file
+
+Each cell is one person.
+
+```markdown
+{{{< schedulex views="week" selected-date="2024-01-15" height="520px" file="data/people-mixed.csv" >}}}
+```
+
+{{< schedulex views="week" selected-date="2024-01-15" height="520px" file="data/people-mixed.csv" >}}
+
+### Workshop from a file
+
+```markdown
+{{{< schedulex views="week" selected-date="2026-04-20" day-boundaries-start="08:00" day-boundaries-end="18:00" week-grid-height=800 height="720px" file="data/workshop-week.tsv" >}}}
+```
+
+{{< schedulex views="week" selected-date="2026-04-20" day-boundaries-start="08:00" day-boundaries-end="18:00" week-grid-height=800 height="720px" file="data/workshop-week.tsv" >}}
+
+### Long texts from a file
+
+```markdown
+{{{< schedulex views="month-grid" selected-date="2026-04-16" height="520px" file="data/events-long-labels.csv" >}}}
+```
+
+{{< schedulex views="month-grid" selected-date="2026-04-16" height="520px" file="data/events-long-labels.csv" >}}
+
+### HTML in a title
+
+The title is shown as text.
+
+```markdown
+{{{< schedulex views="month-grid" selected-date="2024-01-15" height="520px" events='[{"id":1,"title":"A </script><b>title</b>","start":"2024-01-15","end":"2024-01-16"}]' >}}}
+```
+
+{{< schedulex views="month-grid" selected-date="2024-01-15" height="520px" events='[{"id":1,"title":"A </script><b>title</b>","start":"2024-01-15","end":"2024-01-16"}]' >}}
+
+## Errors
+
+Each of these shows an error message.
+
+### Unknown view
+
+```markdown
+{{{< schedulex views="wek" >}}}
+```
+
+{{< schedulex views="wek" >}}
+
+### Unknown default view
+
+```markdown
+{{{< schedulex views="week" default-view="mont" >}}}
+```
+
+{{< schedulex views="week" default-view="mont" >}}
+
+### Label that is not in the YAML
+
+```markdown
+{{{< schedulex not-in-yaml >}}}
+```
+
+{{< schedulex not-in-yaml >}}
+
+### Wrong date
+
+```markdown
+{{{< schedulex selected-date="15-01-2024" >}}}
+```
+
+{{< schedulex selected-date="15-01-2024" >}}
+
+### Wrong event date
+
+```markdown
+{{{< schedulex events='[{"id":1,"title":"Event","start":"15 Jan 2024","end":"2024-01-15 10:00"}]' >}}}
+```
+
+{{< schedulex events='[{"id":1,"title":"Event","start":"15 Jan 2024","end":"2024-01-15 10:00"}]' >}}
+
+### Missing event end
+
+```markdown
+{{{< schedulex events='[{"id":1,"title":"Event","start":"2024-01-15 09:00"}]' >}}}
+```
+
+{{< schedulex events='[{"id":1,"title":"Event","start":"2024-01-15 09:00"}]' >}}
+
+### Broken JSON in events
+
+```markdown
+{{{< schedulex events='[{"id":1,}]' >}}}
+```
+
+{{< schedulex events='[{"id":1,}]' >}}
+
+### Broken JSON in calendars
+
+```markdown
+{{{< schedulex calendars='{"work"' >}}}
+```
+
+{{< schedulex calendars='{"work"' >}}
+
+### Day boundary with minutes
+
+```markdown
+{{{< schedulex day-boundaries-start="08:30" >}}}
+```
+
+{{< schedulex day-boundaries-start="08:30" >}}
+
+### Too many days in a week
+
+```markdown
+{{{< schedulex week-n-days=8 >}}}
+```
+
+{{< schedulex week-n-days=8 >}}
+
+### Unknown time zone
+
+```markdown
+{{{< schedulex timezone="Mars/Base" >}}}
+```
+
+{{< schedulex timezone="Mars/Base" >}}
+
+### File that does not exist
+
+```markdown
+{{{< schedulex file="data/none.csv" >}}}
+```
+
+{{< schedulex file="data/none.csv" >}}
+
+### Wrong separator
+
+```markdown
+{{{< schedulex file="data/events.tsv" file-sep="," >}}}
+```
+
+{{< schedulex file="data/events.tsv" file-sep="," >}}
+
+### Empty file
+
+```markdown
+{{{< schedulex file="data/bad-empty.tsv" >}}}
+```
+
+{{< schedulex file="data/bad-empty.tsv" >}}
+
+### File without the id column
+
+```markdown
+{{{< schedulex file="data/bad-missing-id.tsv" >}}}
+```
+
+{{< schedulex file="data/bad-missing-id.tsv" >}}
+
+### File without the start column
+
+```markdown
+{{{< schedulex file="data/bad-missing-start.csv" >}}}
+```
+
+{{< schedulex file="data/bad-missing-start.csv" >}}
+
+### File with several wrong rows
+
+```markdown
+{{{< schedulex file="data/bad-multiple-row-errors.csv" >}}}
+```
+
+{{< schedulex file="data/bad-multiple-row-errors.csv" >}}
+
+### File without column names
+
+```markdown
+{{{< schedulex file="data/bad-no-header.tsv" >}}}
+```
+
+{{< schedulex file="data/bad-no-header.tsv" >}}
