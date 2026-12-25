@@ -21,10 +21,10 @@ _extensions/schedulex/
   schedulex.lua                  # Shortcode entrypoint and orchestration
   schedulex.css                  # Default container styling for HTML output
   schedulex-revealjs.css         # RevealJS-specific sizing/styling
-  schedulex-runtime.js           # Runtime helpers for dimming and modal enhancement
+  schedulex-runtime.js           # Mounts the calendars: theme, colors, dimming, popup border and errors
   README.md                      # This file
   _modules/
-    config.lua                   # Config merge + transformation to Schedule-X props
+    config.lua                   # Config merge, checks and transformation to Schedule-X config
     dependencies.lua             # add_html_dependency registration helpers
     events.lua                   # Delimited file parsing and event normalization
     render.lua                   # HTML block + JS bootstrap rendering
@@ -50,11 +50,11 @@ _extensions/schedulex/
    - output format is detected (`html`/`revealjs`/fallback)
    - dependencies are registered exactly once
    - config is resolved from named YAML config + inline kwargs
-  - event data from `events` (YAML table or inline JSON string) and optional `file` are normalized and merged
+   - event data from `events` (YAML table or inline JSON string) and optional `file` are normalized and merged
    - a unique widget id is generated
    - HTML container + init script is emitted
-4. Browser executes inline script and calls:
-   - `window.SXCalendar.createCalendar(config).render(element)`
+4. Browser executes the inline script, which calls `window.QuartoSchedulex.mount(id, config, options)`
+5. The calendar is rendered once its element is visible, so calendars on hidden slides and tabs get the right layout
 
 ## File-by-file details
 
@@ -90,21 +90,17 @@ Dependency registration guard.
 
 ## `_modules/config.lua`
 
-Converts mixed input (YAML + shortcode kwargs) into Schedule-X JS config properties.
+Converts mixed input (YAML + shortcode kwargs) into a config table for Schedule-X.
 
 Main behaviors:
 
 - kebab-case to camelCase normalization
 - named YAML config + inline overrides merge
-- views mapping:
-  - `week` -> `createViewWeek()`
-  - `day` -> `createViewDay()`
-  - `month-grid` -> `createViewMonthGrid()`
-  - `month-agenda` -> `createViewMonthAgenda()`
-- transforms calendars to Schedule-X schema (`colorName`, `lightColors`, `darkColors`)
+- checks view names, dates and day boundaries, and returns an error message for invalid values
+- transforms calendars to Schedule-X schema (`colorName`, `lightColors`, `darkColors`), and fills in missing light or dark colors
 - builds `weekOptions`, `monthGridOptions`, `dayBoundaries`
 - parses inline `events` from YAML tables or JSON strings and merges them with optional delimited file events
-- JSON-escapes string config values that are inserted into JS literals
+- leaves `isDark` out when `is-dark` is not set, so that the runtime follows the page
 
 ## `_modules/events.lua`
 
@@ -119,24 +115,27 @@ Event parsing and normalization.
 
 Renders output HTML/JS.
 
-- renders `<div class="schedulex-container quarto-schedulex" id="...">`
-- adds `schedulex-toolbar-hidden` when `toolbar: false`
+- renders `<div class="quarto-schedulex" id="...">`
+- adds `quarto-schedulex-toolbar-hidden` when `toolbar: false`
 - adds tooltip state class to control event cursor affordance
 - applies inline width/height style, defaulting to `width: 100%` and `height: 800px`
-- enables the current-time plugin for all widgets
-- conditionally enables event-modal plugin via `tooltip` option (default: enabled)
-- augments the default event modal with arbitrary event-property values
-- dims past events by comparing event time ranges against current time in calendar timezone (default: enabled)
-- emits delayed init script (`setTimeout(..., 200)`) and mounts calendar
-- emits inline error markup for invalid shortcode usage
+- emits delayed init script (`setTimeout(..., 200)`) that mounts the calendar
+- emits an error box for invalid shortcode usage
 
 ## `schedulex-runtime.js`
 
-Shared browser-side helper logic.
+Browser-side logic, exposed as `window.QuartoSchedulex.mount(id, settings, options)`.
 
-- applies timezone-aware past-event dimming
-- augments the default Schedule-X event modal without patching vendored assets
-- appends arbitrary event-property values from YAML or delimited files to the modal footer area
+- `settings` is the Schedule-X config, with view names instead of view objects. `options` has `tooltip` and `dimPastEvents`
+- maps view names to `createViewWeek()`, `createViewDay()`, `createViewMonthGrid()` and `createViewMonthAgenda()`
+- waits until the element is visible
+- follows the light and dark mode of the page when `isDark` is not set
+- adds the element id to color names, because Schedule-X stores them as CSS variables for the whole page
+- enables the current-time plugin, and the event-modal plugin when `tooltip` is on
+- colors the border of the event modal
+- dims past events, also after the view changes
+- shows errors from Schedule-X in the page
+- returns a function that destroys the calendar. Call it before removing the element, otherwise other calendars on the page can stop working
 
 ## `_modules/utils.lua`
 
@@ -157,6 +156,8 @@ Default visual behavior for HTML output.
 - default container size (`width: 100%`, `height: 800px`)
 - hides the Schedule-X header when the extension-specific `toolbar` option is `false`
 - sets pointer cursor on event cards when tooltips are enabled and normal cursor when disabled
+- small changes to the Schedule-X theme: lighter lines, and a gap around events
+- error box for light and dark pages
 - overrides default event-modal spacing, border, overflow, and type scale
 - container rounding and clipping
 - small-screen height adjustment
@@ -171,29 +172,21 @@ RevealJS-specific sizing.
 
 ## JS libraries, versions, and links
 
-The extension ships vendored UMD assets in `assets/`.
+The extension ships vendored UMD assets in `assets/`. Changes to the look are in `schedulex.css`, so they aren't lost when the files are updated.
 
-Schedule-X assets are pinned to **v2.2.0**.
+One file is changed: in `sx-calendar.umd.js`, `getWeekNumber()` returns ISO week numbers. The original counts the week with 1 January as week 1, so its numbers are one too high in years such as 2027 and 2028. Copy the function to the new file when updating Schedule-X.
 
-| Asset | Upstream package / project | Version in this repo | Evidence | Link |
-|---|---|---|---|---|
-| `sx-calendar.umd.js` | Schedule-X Calendar (`@schedule-x/calendar`) | `2.2.0` | project pin + vendored file name | https://schedule-x.dev/docs/calendar |
-| `sx-current-time.umd.js` | Schedule-X Current Time plugin (`@schedule-x/current-time`) | `2.2.0` | project pin + vendored file name | https://schedule-x.dev/docs/calendar/plugins/current-time |
-| `sx-event-modal.umd.js` | Schedule-X Event Modal plugin (`@schedule-x/event-modal`) | `2.2.0` | project pin + vendored file name | https://schedule-x.dev/docs/calendar/plugins/event-modal |
-| `sx-theme-default.css` | Schedule-X Theme Default (`@schedule-x/theme-default`) | `2.2.0` | project pin + vendored stylesheet | https://schedule-x.dev/docs/calendar/theme |
-| `preact.min.js` | Preact | not embedded in file banner | minified runtime without version comment | https://preactjs.com/ |
-| `hooks.umd.js` | preact/hooks | not embedded in file banner | no semver banner in file header | https://preactjs.com/guide/v10/hooks/ |
-| `jsxRuntime.umd.js` | preact/jsx-runtime | not embedded in file banner | no semver banner in file header | https://preactjs.com/guide/v10/api-reference/#jsx |
-| `compat.umd.js` | preact/compat | exposes React-compat `17.0.2` API version string | `var z="17.0.2"` in bundled file | https://preactjs.com/guide/v10/switching-to-preact/ |
-| `signals-core.min.js` | @preact/signals-core | not embedded in file banner | no semver banner in file header | https://preactjs.com/guide/v10/signals/ |
-| `signals.min.js` | @preact/signals | not embedded in file banner | no semver banner in file header | https://preactjs.com/guide/v10/signals/ |
-| extension manifest | Quarto extension package | `1.0.0` | `_extension.yml` `version` field | https://quarto.org/docs/extensions/ |
+| Asset | Package | Version |
+|---|---|---|
+| `sx-calendar.umd.js` | [`@schedule-x/calendar`](https://schedule-x.dev/docs/calendar) | 2.36.0 |
+| `sx-current-time.umd.js` | [`@schedule-x/current-time`](https://schedule-x.dev/docs/calendar/plugins/current-time) | 2.36.0 |
+| `sx-event-modal.umd.js` | [`@schedule-x/event-modal`](https://schedule-x.dev/docs/calendar/plugins/event-modal) | 2.36.0 |
+| `sx-theme-default.css` | [`@schedule-x/theme-default`](https://schedule-x.dev/docs/calendar/theme) | 2.36.0 |
+| `preact.min.js`, `hooks.umd.js`, `jsxRuntime.umd.js`, `compat.umd.js` | [`preact`](https://preactjs.com/) | 10.23.2 |
+| `signals-core.min.js` | [`@preact/signals-core`](https://preactjs.com/guide/v10/signals/) | 1.8.0 |
+| `signals.min.js` | [`@preact/signals`](https://preactjs.com/guide/v10/signals/) | 1.3.0 |
 
-Notes:
-
-- The vendored Schedule-X and most Preact UMD files do not expose explicit semver banners in their minified headers.
-- Schedule-X source provenance for `2.2.0`: npm-distributed packages (`@schedule-x/calendar`, `@schedule-x/current-time`, `@schedule-x/event-modal`, `@schedule-x/theme-default`) consumed via distribution CDN endpoints (for example `https://cdn.jsdelivr.net/npm/@schedule-x/calendar@2.2.0/...`) and documented at schedule-x.dev.
-- If strict dependency provenance is needed, add a lock/manifest file (for example `assets/VERSIONS.md`) when vendoring updates.
+`@preact/signals` stays at 1.3.0. With 2.0.2 and these versions of the other files, calendars didn't update: month views were empty, and the month name and hours were missing.
 
 ## Dependency load order
 
@@ -225,6 +218,7 @@ Currently not wired in this extension runtime:
 
 - Schedule-X `callbacks.*` options
 - event-level `_options` and `_customContent`
+- the list view
 
 Extension-specific display option:
 
@@ -236,12 +230,13 @@ Extension-specific display option:
 
 When updating vendored JS/CSS libraries:
 
-1. Replace files under `assets/`.
+1. Replace files under `assets/`, and copy the changed `getWeekNumber()` to the new `sx-calendar.umd.js`.
 2. Verify global names still match runtime assumptions:
    - `window.SXCalendar`
-   - `window.SXEventModal` (if used)
+   - `window.SXCurrentTime`
+   - `window.SXEventModal`
 3. Re-check dependency order in `_extension.yml` and `dependencies.lua`.
-4. Re-render test docs (`test.qmd`, `usage.qmd`, `revealjs.qmd`).
+4. Re-render the pages and check them in the browser (`test-inline.qmd`, `test-yaml.qmd`, `usage.qmd`, `revealjs.qmd`).
 5. Update this file with verified versions/links.
 
 ## Useful upstream docs

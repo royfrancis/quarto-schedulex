@@ -1,5 +1,4 @@
-- [] are ids needed for events?
-- [] where are week number displayed?
-- [] month-agenda layout is broken
-- [x] strip bom
-- [] add spacer between event items
+- [ ] add spacer between event items
+- [ ] create ids for events that have none
+- [ ] show extra columns of event files in the popup
+- [ ] popup opens away from its event on slides
